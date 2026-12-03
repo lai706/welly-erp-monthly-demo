@@ -260,7 +260,8 @@ export function ordersOf(lines: readonly Line[]): Order[] {
 }
 
 /**
- * 一般收款：到期日前後幾天收款，晚於匯出日的收款尚未發生，留空。
+ * 一般收款：到期日當天或之前 7 天內收款，晚於匯出日的收款尚未發生，留空。
+ * 不讓一般帳款逾期，逾期清單才只會出現刻意埋入的情境。
  * 已經有 paid 或標記為 `keepPayment` 的訂單不動。
  */
 export function assignPayments(rng: Rng, lines: readonly Line[], exportDate: string): void {
@@ -268,7 +269,7 @@ export function assignPayments(rng: Rng, lines: readonly Line[], exportDate: str
     const orderLines = lines.filter((l) => l.order === order)
     if (orderLines.some((l) => l.tags.has('keepPayment'))) continue
     const due = dueDate(order.date, order.customer.termDays)
-    const paid = addDays(due, rng.int(-7, 10))
+    const paid = addDays(due, rng.int(-7, 0))
     order.paid = paid <= exportDate ? paid : null
   }
 }

@@ -37,6 +37,8 @@ function date(s: string): string | null {
   return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 }
 
+const monthOf = (r: string[]): string => date(r[COL.單據日期]!)!.slice(0, 7)
+
 const days = (from: string, to: string): number =>
   (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000
 
@@ -178,7 +180,6 @@ describe('業務情境', () => {
     }
     const unpaid = s2.unpaidRows.map(rowAt)
     expect(unpaid.map((r) => r[COL.收款日期])).toEqual(unpaid.map(() => ''))
-    const monthOf = (r: string[]): string => date(r[COL.單據日期]!)!.slice(0, 7)
     expect([...new Set(unpaid.map(monthOf))].sort()).toEqual(['2026-09', '2026-10', '2026-11'])
     const sept = unpaid.filter((r) => monthOf(r) === '2026-09')
     expect(sept.map((r) => days(date(r[COL.帳款到期日]!)!, '2026-11-30'))).toEqual(
@@ -188,6 +189,46 @@ describe('業務情境', () => {
     expect(oct.map((r) => date(r[COL.帳款到期日]!))).toEqual(oct.map(() => '2026-11-30'))
     const s2Rows = mainRows.filter((r) => r[COL.統一編號] === s2.taxId)
     expect(s2Rows).toHaveLength(s2.latePaidRows.length + s2.unpaidRows.length)
+  })
+
+  it('一般帳款：到期日不晚於匯出日 11/30 者，都在到期日當天或之前收款', () => {
+    const special = new Set([
+      ...s2.latePaidRows,
+      ...s2.unpaidRows,
+      ...(manifest.other.smallUnpaidRows as number[]),
+      ...(manifest.other.returnRows as number[]),
+      ...manifest.pendingRows,
+    ])
+    const regular = mainRows.filter(
+      (r, i) => !special.has(i + 2) && date(r[COL.帳款到期日]!)! <= '2026-11-30',
+    )
+    expect(regular.length).toBeGreaterThan(100)
+    for (const r of regular) {
+      const paid = date(r[COL.收款日期]!)
+      expect(paid).not.toBeNull()
+      expect(paid! <= date(r[COL.帳款到期日]!)!).toBe(true)
+    }
+  })
+
+  it('以基準日 11/30 計，逾期訂單只有 S2 的 9 月帳款與 3 筆小額未收', () => {
+    const overdue = new Set(
+      usable
+        .filter(
+          (r) =>
+            num(r[COL.數量]!).gt(0) &&
+            date(r[COL.帳款到期日]!)! < '2026-11-30' &&
+            (r[COL.收款日期] === '' || date(r[COL.收款日期]!)! > '2026-11-30'),
+        )
+        .map((r) => r[COL.訂單單號]),
+    )
+    const expected = new Set(
+      [
+        ...s2.unpaidRows.filter((n) => monthOf(rowAt(n)) === '2026-09'),
+        ...(manifest.other.smallUnpaidRows as number[]),
+      ].map((n) => rowAt(n)[COL.訂單單號]),
+    )
+    expect(expected.size).toBe(4)
+    expect(overdue).toEqual(expected)
   })
 
   it('[S3] 低於成本（數量 > 0）剛好 6 筆，分布在 3 家客戶', () => {
