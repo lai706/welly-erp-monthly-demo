@@ -6,7 +6,6 @@
 
 ## 高（demo 必要）
 
-- [ ] 欄位處理方式與殘餘風險文件 — `data/docs/data-handling.md`，與 `spec/06` 一起討論；殘餘風險已記錄部分（brief §5）
 - [ ] 基準日提示 — 資料區間、晚於最晚單據日期超過 7 天、早於最晚或最早單據日期的提示與恢復預設，規格見 `spec/05` RPT-09～11（brief §4）
 - [ ] 只有單一月份時提示「無法比較趨勢」，不報錯 — `spec/05` RPT-08（brief §5 逐月毛利率）
 - [ ] 範例檔下載 modal — 介面提供一個小 modal，可隨時下載 `data/samples/` 的示範檔（以 `?url` import 加上 `<a download>`，不受 CSP `connect-src 'none'` 限制）。公開網址的使用者沒有 ERP 檔也能跑完流程（brief §6）
