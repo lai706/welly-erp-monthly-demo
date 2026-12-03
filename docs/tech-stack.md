@@ -10,17 +10,18 @@
 | ------------- | ------------------------------------ | --------------------------------------------- |
 | 框架          | Vue 3（`<script setup>`）+ Vite      |                                               |
 | 語言          | TypeScript（`strict: true`）         |                                               |
-| UI 框架       | PrimeVue                             | 字型與圖示打包進網站，不從外部 CDN 載入       |
+| 執行環境      | Node 26.14.0（`.nvmrc`）             |                                               |
+| UI 框架       | PrimeVue 4.5.5（Aura 主題）          | 不使用 5.x（已改為商業授權）；主色 `#feda5b`  |
 | 欄位驗證      | Zod 4                                | 逐列 `safeParse`，失敗列進待處理清單          |
 | CSV 解析      | PapaParse                            | POC 不支援 Excel 匯入                         |
 | 檔案編碼      | UTF-8（嚴格解碼），失敗時改用 Big5   | 使用瀏覽器原生 `TextDecoder`，不需套件        |
 | 日期處理      | date-fns                             | 民國年轉換需自行實作                          |
 | 金額計算      | big.js                               | 避免浮點數誤差，四捨五入與 Excel 一致         |
 | 狀態管理      | Vue composables（不使用 Pinia）      | 資料只存在記憶體                              |
-| 測試          | Vitest                               | 清洗、計算、假名化邏輯必測                    |
+| 測試          | Vitest；Playwright（e2e）            | Playwright 瀏覽器尚未下載                     |
 | Mock 資料產生 | Node 腳本（`tsx` 執行）+ 固定亂數種子 | 不使用 faker 中文名稱                         |
 | 程式碼品質    | ESLint + Prettier                    | 啟用 `vue/no-v-html`                          |
-| 套件管理      | pnpm，鎖定版本                       |                                               |
+| 套件管理      | npm，精確版本 + lockfile             | `.npmrc` 設定 `save-exact=true`               |
 | 部署          | Cloudflare Pages                     | 透過 `_headers` 設定 CSP，關閉 Web Analytics  |
 
 ---
@@ -84,11 +85,16 @@
 
 ### 2.6 PrimeVue（UI 框架）
 
-- 選擇理由：與 Vue 3 契合，DataTable 的排序、篩選、凍結欄位很適合報表；Chart 元件（Chart.js）可畫逐月毛利率趨勢。
-- 注意事項：
-  - 字型、圖示（PrimeIcons）打包在網站內，**不從外部 CDN 載入**，避免任何對外連線（也會被 CSP 擋下）。
-  - 設定繁體中文語系（locale）。
-  - 以按需 import 或 auto-import resolver 引入元件，控制打包大小。
+- 選擇理由：與 Vue 3 契合，DataTable 的排序、篩選、凍結欄位很適合報表。
+- **版本固定在 4.5.5**：PrimeVue 5.x（2026/11 起）及其主題 `@primeuix/themes` 3.x、`primeicons` 8.x 改為商業的 PrimeUI License，需要 license key，且僅小型組織可免費申請。4.5.5 搭配 `@primeuix/themes` 2.0.3、`primeicons` 7.0.0 仍為 MIT。**升級前務必確認授權。**
+- 主題：Aura 為基礎，主色 `#feda5b`（設定於 `src/theme.ts`）。
+  - 黃色底配白字對比不足，主色上的文字與選取狀態文字已改用深色。
+  - 黃色作為「白底上的文字色」同樣對比不足，使用 Button 的 `text`、`outlined` 等以主色為文字色的樣式時需留意可讀性。
+  - 目前只做淺色版面，不隨系統切換深色模式。
+- 元件以 auto-import resolver（`unplugin-vue-components` + `@primevue/auto-import-resolver`）引入，只打包實際用到的元件；型別宣告自動產生於 `src/components.d.ts`。
+- 繁體中文語系使用 `primelocale`（MIT）的 `zh-TW.json`。
+- 字型、圖示（PrimeIcons）打包在網站內，**不從外部 CDN 載入**，避免任何對外連線（也會被 CSP 擋下）。
+- 圖表（PrimeVue Chart，需 chart.js）**暫不安裝**，先以表格呈現逐月毛利率，做報表畫面時再評估。
 
 ### 2.7 Cloudflare Pages（部署）
 
@@ -149,6 +155,7 @@
 - 「數字一律由網站程式計算」是核心承諾，清洗、計算、假名化、還原都寫成純函式並測試。
 - 以 mock 資料中刻意埋入的髒資料與業務異常作為測試案例，也就是驗收答案。
 - 重點測試：民國年轉換、全形數字、單價回推、數量為零、退貨負數、逾期判斷邊界、同統編對應同一假名、貼回內容含不存在代號。
+- Playwright（骨架內建）保留，可用於驗證兩個分頁資料隔離、CSP 生效、無對外請求等需求；瀏覽器尚未下載，撰寫 e2e 測試時再執行 `npx playwright install chromium`。
 
 ### 3.3 狀態管理與分頁隔離
 
@@ -175,6 +182,8 @@
 ### 3.7 程式碼品質與供應鏈
 
 - ESLint + Prettier。
-- pnpm，提交 lockfile，鎖定版本。
+- Node 26.14.0，以 `.nvmrc` 記錄（Cloudflare Pages 建置時亦會讀取）。
+- npm，提交 `package-lock.json`；`.npmrc` 設定 `save-exact=true`，新增套件一律寫入精確版本，升版需主動操作。
+- 新增套件前確認授權（例如 PrimeVue 5.x 已改為商業授權）。
 - 不引入任何分析、追蹤、錯誤回報（如 Sentry）套件。
 - repo 與 commit 歷史不得含 API 金鑰或憑證。

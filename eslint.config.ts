@@ -23,6 +23,14 @@ export default defineConfigWithVueTs(
   vueTsConfigs.recommended,
 
   {
+    name: 'app/security',
+    rules: {
+      // 貼回的 AI 回覆一律當純文字處理，禁止 v-html（見 docs/tech-stack.md 3.4）
+      'vue/no-v-html': 'error',
+    },
+  },
+
+  {
     ...pluginPlaywright.configs['flat/recommended'],
     files: ['e2e/**/*.{test,spec}.{js,ts,jsx,tsx}'],
   },
