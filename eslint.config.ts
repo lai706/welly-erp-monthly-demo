@@ -56,6 +56,18 @@ export default defineConfigWithVueTs(
   },
 
   {
+    name: 'app/e2e-assertions',
+    files: ['e2e/**/*.{test,spec}.{js,ts,jsx,tsx}'],
+    rules: {
+      // e2e/helpers.ts 內的共用斷言
+      'playwright/expect-expect': [
+        'warn',
+        { assertFunctionNames: ['expectCheckStep', 'expectUploadError'] },
+      ],
+    },
+  },
+
+  {
     ...pluginVitest.configs.recommended,
     files: ['src/**/__tests__/*', 'data/scripts/__tests__/*'],
   },

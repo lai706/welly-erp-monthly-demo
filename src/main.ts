@@ -3,6 +3,7 @@ import { createPinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import zhTW from 'primelocale/zh-TW.json'
 import 'primeicons/primeicons.css'
+import './styles/base.css'
 
 import App from './App.vue'
 import router from './router'

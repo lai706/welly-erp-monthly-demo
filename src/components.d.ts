@@ -11,7 +11,22 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AppFooter: typeof import('./components/AppFooter.vue')['default']
+    AppHeader: typeof import('./components/AppHeader.vue')['default']
+    Button: typeof import('primevue/button')['default']
+    CheckStep: typeof import('./components/steps/CheckStep.vue')['default']
+    Column: typeof import('primevue/column')['default']
+    DataTable: typeof import('primevue/datatable')['default']
+    FixesPanel: typeof import('./components/check/FixesPanel.vue')['default']
+    Message: typeof import('primevue/message')['default']
+    PendingTable: typeof import('./components/check/PendingTable.vue')['default']
+    PlaceholderStep: typeof import('./components/steps/PlaceholderStep.vue')['default']
+    Popover: typeof import('primevue/popover')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    StepNav: typeof import('./components/StepNav.vue')['default']
+    Tag: typeof import('primevue/tag')['default']
+    UploadStep: typeof import('./components/steps/UploadStep.vue')['default']
+    WarningTable: typeof import('./components/check/WarningTable.vue')['default']
   }
 }

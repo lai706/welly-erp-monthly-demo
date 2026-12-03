@@ -1,11 +1,41 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import AppFooter from '@/components/AppFooter.vue'
+import AppHeader from '@/components/AppHeader.vue'
+import CheckStep from '@/components/steps/CheckStep.vue'
+import PlaceholderStep from '@/components/steps/PlaceholderStep.vue'
+import UploadStep from '@/components/steps/UploadStep.vue'
+import { useWorkspace } from '@/composables/useWorkspace'
+import { STEPS } from '@/composables/wizard'
+
+const ws = useWorkspace()
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+  <div class="app">
+    <AppHeader />
+    <main class="wrap">
+      <UploadStep v-if="ws.state.step === 0" />
+      <CheckStep
+        v-else-if="ws.state.step === 1 && ws.state.file && ws.state.clean"
+        :key="ws.state.loadId"
+        :file="ws.state.file"
+        :clean="ws.state.clean"
+      />
+      <PlaceholderStep v-else :title="STEPS[ws.state.step] ?? ''" />
+    </main>
+    <AppFooter />
+  </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main {
+  flex: 1;
+  width: 100%;
+  padding-block: 28px 40px;
+}
+</style>

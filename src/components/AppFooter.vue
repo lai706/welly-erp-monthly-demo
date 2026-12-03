@@ -1,0 +1,64 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { excludedNote } from '@/clean'
+import { useWorkspace } from '@/composables/useWorkspace'
+import { LAST_STEP, nextLabel } from '@/composables/wizard'
+
+const ws = useWorkspace()
+
+const next = computed(() => nextLabel(ws.state.step))
+const note = computed(() =>
+  ws.state.step === 1 && ws.state.clean ? excludedNote(ws.state.clean) : null,
+)
+</script>
+
+<template>
+  <footer v-if="ws.state.step > 0" class="foot">
+    <div class="wrap">
+      <Button
+        label="上一步"
+        icon="pi pi-angle-left"
+        severity="secondary"
+        outlined
+        @click="ws.goTo(ws.state.step - 1)"
+      />
+      <span class="note" data-testid="footer-note">{{ note }}</span>
+      <Button
+        v-if="next"
+        :label="next"
+        icon="pi pi-angle-right"
+        icon-pos="right"
+        @click="ws.goTo(ws.state.step + 1)"
+      />
+      <Button
+        v-else-if="ws.state.step === LAST_STEP"
+        label="換一份檔案"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        @click="ws.goTo(0)"
+      />
+    </div>
+  </footer>
+</template>
+
+<style scoped>
+.foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  background: var(--app-surface);
+  border-top: 1px solid var(--app-line);
+}
+.wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+}
+.note {
+  margin-left: auto;
+  color: var(--app-muted);
+  font-size: 0.88rem;
+}
+</style>

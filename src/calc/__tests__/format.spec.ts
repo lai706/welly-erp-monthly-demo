@@ -6,6 +6,7 @@ import {
   TOTAL_ROUNDING_NOTE,
   formatAmount,
   formatChange,
+  formatDate,
   formatRate,
   formatUnitPrice,
   impliedUnitPrice,
@@ -67,5 +68,9 @@ describe('顯示', () => {
     expect(formatChange({ kind: 'value', value: new Big('0') })).toBe('0.0')
     expect(formatChange({ kind: 'not-comparable' })).toBe(NOT_COMPARABLE)
     expect(NOT_COMPARABLE).toBe('無法比較')
+  })
+
+  it('日期以斜線顯示', () => {
+    expect(formatDate('2026-08-01')).toBe('2026/08/01')
   })
 })

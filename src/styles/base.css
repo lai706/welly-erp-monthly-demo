@@ -1,0 +1,104 @@
+/* 全域樣式：色彩沿用原型；PrimeVue 元件的樣式由 Aura 主題提供 */
+:root {
+  --app-bg: #f8fafc;
+  --app-surface: #ffffff;
+  --app-sunken: #f1f5f9;
+  --app-fg: #1e293b;
+  --app-muted: #64748b;
+  --app-line: #e2e8f0;
+  --app-primary: #feda5b;
+  --app-primary-soft: #fff8db;
+  --app-on-primary: #3b3000;
+  --app-bad: #c0362c;
+  --app-bad-soft: #fdecea;
+  --app-warn: #b45309;
+  --app-warn-soft: #fef3e2;
+  --app-ok: #15803d;
+  --app-ok-soft: #e7f6ec;
+  --app-shadow: 0 1px 3px rgb(15 23 42 / 0.08);
+  --app-font: 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', sans-serif;
+  --app-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--app-bg);
+  color: var(--app-fg);
+  font-family: var(--app-font);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-inline: 16px;
+}
+
+.panel {
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  border-radius: 10px;
+  box-shadow: var(--app-shadow);
+  overflow: hidden;
+}
+
+/* 原始值：等寬字型框起來 */
+code.raw {
+  font-family: var(--app-mono);
+  font-size: 0.86em;
+  background: var(--app-sunken);
+  border: 1px solid var(--app-line);
+  border-radius: 4px;
+  padding: 0 5px;
+  white-space: pre;
+}
+
+.empty-state {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  min-height: 200px;
+  color: var(--app-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

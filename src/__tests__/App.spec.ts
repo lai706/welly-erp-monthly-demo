@@ -1,11 +1,96 @@
-import { describe, it, expect } from 'vitest'
-
-import { mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { flushPromises, mount } from '@vue/test-utils'
+import PrimeVue from 'primevue/config'
+import { beforeEach, describe, expect, it } from 'vitest'
 import App from '../App.vue'
+import { useWorkspace } from '@/composables/useWorkspace'
+
+function sampleFile(path: string): File {
+  const bytes = readFileSync(resolve(process.cwd(), 'data/samples', path))
+  return new File([bytes], path.split('/').pop()!)
+}
+
+function mountApp() {
+  return mount(App, { global: { plugins: [PrimeVue] }, attachTo: document.body })
+}
+
+async function upload(wrapper: ReturnType<typeof mountApp>, files: File[]) {
+  const input = wrapper.get('[data-testid="file-input"]')
+  Object.defineProperty(input.element, 'files', { value: files, configurable: true })
+  await input.trigger('change')
+  await flushPromises()
+}
+
+beforeEach(() => {
+  useWorkspace().clear()
+  document.body.replaceChildren()
+})
 
 describe('App', () => {
-  it('mounts renders properly', () => {
-    const wrapper = mount(App)
-    expect(wrapper.text()).toContain('You did it!')
+  it('[UI-01] 首頁直接顯示上傳區塊與一句話說明，第 2～5 步不可點', () => {
+    const wrapper = mountApp()
+    expect(wrapper.get('h1').text()).toBe(
+      '拖放 ERP 訂單明細 CSV，在瀏覽器內產生月結報表與 AI 交接包',
+    )
+    const steps = wrapper.findAll('nav[aria-label="步驟"] button')
+    expect(steps.map((s) => s.attributes('disabled') !== undefined)).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+    ])
+    expect(wrapper.find('footer').exists()).toBe(false)
+  })
+
+  it('[UI-02][CLEAN-01] 上傳主要示範檔後進入檢查資料', async () => {
+    const wrapper = mountApp()
+    await upload(wrapper, [sampleFile('main/erp-orders.csv')])
+
+    expect(wrapper.get('h2').text()).toBe('檢查資料')
+    expect(wrapper.get('[data-testid="file-info"]').text()).toContain('UTF-8（含 BOM） · 404 列')
+    expect(wrapper.get('[data-testid="card-pending"]').text()).toContain('4 列')
+    expect(wrapper.get('[data-testid="card-pending"]').attributes('aria-selected')).toBe('true')
+    expect(wrapper.get('[data-testid="card-warning"]').text()).toContain('1 家')
+    expect(wrapper.get('[data-testid="footer-note"]').text()).toBe('待處理的 4 列不計入報表')
+    expect(wrapper.find('nav[aria-label="步驟"] .pi-check').exists()).toBe(true)
+  })
+
+  it('[UP-03] 無法讀取時停在第 1 步並顯示錯誤', async () => {
+    const wrapper = mountApp()
+    await upload(wrapper, [sampleFile('errors/encoding-invalid.csv')])
+    expect(wrapper.get('[role="alert"]').text()).toContain('無法辨識檔案編碼')
+    expect(wrapper.find('h1').exists()).toBe(true)
+  })
+
+  it('[CLEAN-10] 一列有多個問題時，問題欄依欄位順序全部列出', async () => {
+    const wrapper = mountApp()
+    await upload(wrapper, [sampleFile('errors/order-dates-mismatch.csv')])
+    const rows = wrapper.findAll('tbody tr')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]!.text()).toContain('同一訂單的帳款到期日不一致')
+  })
+
+  it('[CLEAN-11] 已自動修正分頁列出格式修正與同一公司合併', async () => {
+    const wrapper = mountApp()
+    await upload(wrapper, [sampleFile('main/erp-orders.csv')])
+    await wrapper.get('[data-testid="card-fixed"]').trigger('click')
+    const text = wrapper.text()
+    for (const kind of ['民國年轉西元', '全形數字轉半形', '去除千分位', '單價回推']) {
+      expect(text).toContain(kind)
+    }
+    expect(text).toContain('同一公司合併')
+    expect(text).toContain('74208641')
+    expect(text).toMatch(/C003 \/ C036|C036 \/ C003/)
+    expect(text).toContain('115/08/04→2026/08/04')
+  })
+
+  it('[CLEAN-12] 沒有待處理與警告時顯示「所有資料都可以計算」', async () => {
+    const wrapper = mountApp()
+    await upload(wrapper, [sampleFile('variant/erp-orders-b.csv')])
+    expect(wrapper.text()).toContain('所有資料都可以計算')
+    expect(wrapper.get('[data-testid="card-fixed"]').attributes('aria-selected')).toBe('true')
+    expect(wrapper.get('[data-testid="footer-note"]').text()).toBe('')
   })
 })

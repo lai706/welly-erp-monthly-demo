@@ -1,0 +1,136 @@
+/**
+ * 整個流程的狀態：目前步驟、上傳的檔案與清洗結果。
+ * 只存在記憶體（模組層級單例），不寫入任何瀏覽器儲存空間（tech-stack §3.3）。
+ */
+import { computed, markRaw, reactive } from 'vue'
+import { cleanRecords, type CleanResult } from '@/clean'
+import { checkFiles, readCsv, type Encoding, type UploadError } from '@/upload'
+import { canGoTo } from './wizard'
+
+export interface LoadedFile {
+  name: string
+  encoding: Encoding
+  /** 資料列數（不含欄名列） */
+  totalRows: number
+}
+
+interface State {
+  step: number
+  /** 去過最遠的步驟，決定步驟條的勾號 */
+  maxStep: number
+  /** 回到第 1 步之前所在的步驟，供「繼續」使用 */
+  resumeStep: number
+  file: LoadedFile | null
+  clean: CleanResult | null
+  uploadError: UploadError | null
+  loading: boolean
+  /** 每次載入成功加 1，讓畫面以新檔案重新初始化 */
+  loadId: number
+  /** 已有資料時選的新檔案，等使用者確認（spec/02 UP-12） */
+  replaceFile: File | null
+}
+
+const initial = (): State => ({
+  step: 0,
+  maxStep: 0,
+  resumeStep: 1,
+  loadId: 0,
+  file: null,
+  clean: null,
+  uploadError: null,
+  loading: false,
+  replaceFile: null,
+})
+
+export function createWorkspace() {
+  const state = reactive<State>(initial())
+  const hasData = computed(() => state.clean !== null)
+
+  function clear() {
+    Object.assign(state, { ...initial(), loadId: state.loadId })
+  }
+
+  function goTo(step: number) {
+    if (!canGoTo(step, hasData.value)) return
+    if (step === 0 && state.step !== 0) state.resumeStep = state.step
+    state.step = step
+    state.maxStep = Math.max(state.maxStep, step)
+  }
+
+  function resume() {
+    goTo(state.resumeStep)
+  }
+
+  async function load(file: File) {
+    state.loading = true
+    try {
+      const result = readCsv(new Uint8Array(await file.arrayBuffer()))
+      if (!result.ok) {
+        state.uploadError = result.error
+        return
+      }
+      state.file = { name: file.name, encoding: result.encoding, totalRows: result.records.length }
+      // 清洗結果只會整份替換，不需要深層響應式
+      state.clean = markRaw(cleanRecords(result.records))
+      state.uploadError = null
+      state.loadId += 1
+      state.step = 1
+      state.maxStep = 1
+    } finally {
+      state.loading = false
+    }
+  }
+
+  /** 選檔、拖放共用。份數、副檔名、大小不必讀內容，先檢查，已有資料時也不必清除 */
+  async function selectFiles(files: readonly File[]) {
+    if (state.loading) return
+    const error = checkFiles(files)
+    if (error) {
+      state.uploadError = error
+      return
+    }
+    const file = files[0]
+    if (!file) return
+    if (hasData.value) {
+      state.uploadError = null
+      state.replaceFile = file
+      return
+    }
+    state.uploadError = null
+    await load(file)
+  }
+
+  /** 確認換檔：先清除目前的資料，新檔案讀取失敗時停在第 1 步 */
+  async function confirmReplace() {
+    const file = state.replaceFile
+    if (!file) return
+    clear()
+    await load(file)
+  }
+
+  function cancelReplace() {
+    state.replaceFile = null
+  }
+
+  return {
+    /** 只讀；一律透過下方的動作修改 */
+    state: state as Readonly<State>,
+    hasData,
+    selectFiles,
+    confirmReplace,
+    cancelReplace,
+    goTo,
+    resume,
+    clear,
+  }
+}
+
+export type Workspace = ReturnType<typeof createWorkspace>
+
+let shared: Workspace | null = null
+
+/** 畫面共用同一份狀態 */
+export function useWorkspace(): Workspace {
+  shared ??= createWorkspace()
+  return shared
+}

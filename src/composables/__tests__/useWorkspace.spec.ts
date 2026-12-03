@@ -1,0 +1,140 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { createWorkspace } from '../useWorkspace'
+
+/** 以 `data/samples/` 的示範檔建立瀏覽器的 File 物件 */
+function sampleFile(path: string): File {
+  const bytes = readFileSync(resolve(process.cwd(), 'data/samples', path))
+  return new File([bytes], path.split('/').pop()!)
+}
+
+async function loaded(path = 'main/erp-orders.csv') {
+  const ws = createWorkspace()
+  await ws.selectFiles([sampleFile(path)])
+  return ws
+}
+
+describe('工作區狀態', () => {
+  it('[UI-01] 初始停在第 1 步，沒有資料', () => {
+    const ws = createWorkspace()
+    expect(ws.state.step).toBe(0)
+    expect(ws.hasData.value).toBe(false)
+    ws.goTo(2)
+    expect(ws.state.step).toBe(0)
+  })
+
+  it('[UI-02] 上傳成功後自動進入第 2 步', async () => {
+    const ws = await loaded()
+    expect(ws.state.step).toBe(1)
+    expect(ws.state.maxStep).toBe(1)
+    expect(ws.state.file).toEqual({
+      name: 'erp-orders.csv',
+      encoding: 'UTF-8（含 BOM）',
+      totalRows: 404,
+    })
+    expect(ws.state.clean?.pending).toHaveLength(4)
+    expect(ws.state.uploadError).toBeNull()
+  })
+
+  it('[UP-02] Big5 檔案記錄偵測到的編碼', async () => {
+    const ws = await loaded('variant/erp-orders-big5.csv')
+    expect(ws.state.file?.encoding).toBe('Big5')
+  })
+
+  it('[UP-03] 整份無法讀取時停在第 1 步並顯示錯誤，不保留資料', async () => {
+    const ws = await loaded('errors/encoding-invalid.csv')
+    expect(ws.state.step).toBe(0)
+    expect(ws.state.uploadError?.title).toBe('無法辨識檔案編碼')
+    expect(ws.hasData.value).toBe(false)
+  })
+
+  it('[UP-10] 一次多份檔案時不讀取任何一份', async () => {
+    const ws = createWorkspace()
+    await ws.selectFiles([
+      sampleFile('main/erp-orders.csv'),
+      sampleFile('variant/erp-orders-b.csv'),
+    ])
+    expect(ws.state.uploadError?.title).toBe('一次只能上傳一份檔案')
+    expect(ws.hasData.value).toBe(false)
+  })
+
+  it('重新選檔成功後清掉先前的錯誤', async () => {
+    const ws = await loaded('errors/empty.csv')
+    expect(ws.state.uploadError?.title).toBe('檔案是空的')
+    await ws.selectFiles([sampleFile('main/erp-orders.csv')])
+    expect(ws.state.uploadError).toBeNull()
+    expect(ws.state.step).toBe(1)
+  })
+
+  it('沒有選到檔案時忽略', async () => {
+    const ws = createWorkspace()
+    await ws.selectFiles([])
+    expect(ws.state.uploadError).toBeNull()
+    expect(ws.state.step).toBe(0)
+  })
+
+  it('[UP-12] 已有資料時換檔案需要確認，確認後以新檔案進入第 2 步', async () => {
+    const ws = await loaded()
+    ws.goTo(2)
+    ws.goTo(0)
+    expect(ws.state.resumeStep).toBe(2)
+
+    await ws.selectFiles([sampleFile('variant/erp-orders-b.csv')])
+    expect(ws.state.replaceFile?.name).toBe('erp-orders-b.csv')
+    expect(ws.state.file?.name).toBe('erp-orders.csv')
+
+    await ws.confirmReplace()
+    expect(ws.state.replaceFile).toBeNull()
+    expect(ws.state.file?.name).toBe('erp-orders-b.csv')
+    expect(ws.state.step).toBe(1)
+    expect(ws.state.maxStep).toBe(1)
+  })
+
+  it('[UP-12] 取消換檔時保留目前的資料', async () => {
+    const ws = await loaded()
+    ws.goTo(0)
+    await ws.selectFiles([sampleFile('variant/erp-orders-b.csv')])
+    ws.cancelReplace()
+    expect(ws.state.replaceFile).toBeNull()
+    expect(ws.state.file?.name).toBe('erp-orders.csv')
+  })
+
+  it('[UP-12] 換檔確認後新檔案讀取失敗時，舊資料已清除並顯示錯誤', async () => {
+    const ws = await loaded()
+    ws.goTo(0)
+    await ws.selectFiles([sampleFile('errors/header-only.csv')])
+    await ws.confirmReplace()
+    expect(ws.hasData.value).toBe(false)
+    expect(ws.state.step).toBe(0)
+    expect(ws.state.uploadError?.title).toBe('檔案裡沒有資料')
+  })
+
+  it('已有資料時選了非 CSV 檔，先顯示錯誤，不清除目前的資料', async () => {
+    const ws = await loaded()
+    ws.goTo(0)
+    await ws.selectFiles([new File(['x'], 'report.pdf')])
+    expect(ws.state.replaceFile).toBeNull()
+    expect(ws.state.uploadError?.title).toBe('請選擇 CSV 檔')
+    expect(ws.state.file?.name).toBe('erp-orders.csv')
+  })
+
+  it('「繼續」回到原本的步驟', async () => {
+    const ws = await loaded()
+    ws.goTo(3)
+    ws.goTo(0)
+    ws.resume()
+    expect(ws.state.step).toBe(3)
+  })
+
+  it('[UI-04] 清除資料後回到第 1 步，所有資料清空', async () => {
+    const ws = await loaded()
+    ws.goTo(2)
+    ws.clear()
+    expect(ws.state.step).toBe(0)
+    expect(ws.state.maxStep).toBe(0)
+    expect(ws.state.file).toBeNull()
+    expect(ws.state.clean).toBeNull()
+    expect(ws.hasData.value).toBe(false)
+  })
+})

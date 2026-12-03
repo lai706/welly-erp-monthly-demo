@@ -54,3 +54,8 @@ export function impliedUnitPrice(amount: string, qty: string): Big | null {
   const q = new Big(qty)
   return q.eq(0) ? null : new Big(amount).div(q)
 }
+
+/** 日期：清洗後的 `YYYY-MM-DD` 改以斜線顯示，與 ERP 匯出格式一致 */
+export function formatDate(iso: string): string {
+  return iso.replace(/-/g, '/')
+}

@@ -7,6 +7,8 @@ import { orderConsistencyIssues } from './orderConsistency'
 import { companyMerges, dateRange, fixSummaries, sumAmounts, taxIdWarnings } from './summarize'
 import type { CleanResult, ParsedRecord } from './types'
 
+export { checkCards, defaultCheckTab, excludedNote, fileInfoLine } from './checkView'
+export type { CheckCards, CheckTab } from './checkView'
 export { COLUMNS, COLUMN_INDEX, WHOLE_ROW, type ColumnName } from './columns'
 export { normalizeDate, normalizeNumber } from './normalize'
 export type {
