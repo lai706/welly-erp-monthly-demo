@@ -37,6 +37,8 @@ interface State {
   pendingFocus: number | null
   /** 交接包金額精確到元（spec/06），預設取到萬元 */
   exactAmounts: boolean
+  /** 第 5 步貼上的 AI 回覆；離開再回來仍保留，換檔或清除時清空（spec/07） */
+  reply: string
 }
 
 /** 只接受存在的日期；`<input type="date">` 清空時為空字串 */
@@ -57,6 +59,7 @@ const initial = (): State => ({
   baseDate: null,
   pendingFocus: null,
   exactAmounts: false,
+  reply: '',
 })
 
 export function createWorkspace() {
@@ -110,6 +113,7 @@ export function createWorkspace() {
       state.baseDate = defaultBaseDate(state.clean.rows)
       state.pendingFocus = null
       state.exactAmounts = false
+      state.reply = ''
       state.uploadError = null
       state.loadId += 1
       state.step = 1
@@ -162,6 +166,10 @@ export function createWorkspace() {
     state.exactAmounts = value
   }
 
+  function setReply(value: string) {
+    state.reply = value
+  }
+
   /** 從逾期帳款表跳到第 2 步的待處理清單並標示該列 */
   function showPending(rowNo: number) {
     state.pendingFocus = rowNo
@@ -181,6 +189,7 @@ export function createWorkspace() {
     setBaseDate,
     resetBaseDate,
     setExactAmounts,
+    setReply,
     showPending,
     goTo,
     resume,

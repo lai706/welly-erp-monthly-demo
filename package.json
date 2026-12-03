@@ -21,6 +21,7 @@
     "@primeuix/themes": "2.0.3",
     "big.js": "7.0.1",
     "date-fns": "4.4.0",
+    "marked": "18.2.1",
     "papaparse": "5.7.1",
     "pinia": "^4.0.3",
     "primeicons": "7.0.0",

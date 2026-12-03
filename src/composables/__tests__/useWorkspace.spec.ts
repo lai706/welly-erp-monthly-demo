@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { nameMap, restoreText } from '@/restore'
 import { createWorkspace } from '../useWorkspace'
 
 /** 以 `data/samples/` 的示範檔建立瀏覽器的 File 物件 */
@@ -211,5 +212,18 @@ describe('工作區狀態', () => {
     const ws = await loaded('variant/calc-check.csv')
     ws.setBaseDate('2026-08-31')
     expect(ws.packageText.value).toBeNull()
+  })
+
+  it('[RESTORE-10] 修改基準日後仍以同一份對照還原；回覆換檔後清空', async () => {
+    const ws = await loaded('variant/calc-check.csv')
+    ws.setReply('K01 要追蹤')
+    ws.setBaseDate('2026-10-31')
+    expect(restoreText(ws.state.reply, nameMap(ws.codes.value!))).toBe('甲測試五金行 要追蹤')
+    ws.goTo(4)
+    ws.goTo(2)
+    expect(ws.state.reply).toBe('K01 要追蹤')
+    await ws.selectFiles([sampleFile('main/erp-orders.csv')])
+    await ws.confirmReplace()
+    expect(ws.state.reply).toBe('')
   })
 })

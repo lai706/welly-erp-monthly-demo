@@ -105,7 +105,7 @@
 - **只用 `marked.lexer()` 取得語法樹**，由我們自己把 token 組成 Vue 元件；不使用 `marked.parse()`，也不使用 `v-html`。
   - `html` token 一律當文字顯示；連結只顯示文字，不產生 `<a>`；圖片顯示為「［圖片：說明］」。
 - 選擇理由：內建 TypeScript 型別、GFM 表格預設支援；markdown-it 需另裝 `@types/markdown-it`。
-- 實作 spec/07 時才安裝；版本固定 18.2.1（安裝當時已發布超過兩週）。
+- 已安裝，版本固定 18.2.1（安裝時已發布超過兩週）；轉換在 `src/restore/markdown.ts`，畫面由 `src/components/restore/MdNodes.ts` 以 render function 組成。
 
 ### 2.7 Cloudflare Pages（部署）
 

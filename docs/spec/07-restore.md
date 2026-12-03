@@ -48,14 +48,14 @@
 ## 場景
 
 ```gherkin
-@RESTORE-01 @todo
+@RESTORE-01 @tested
 場景: 正確代號還原成客戶名稱
   假設 上傳 calc-check.csv
   當 貼上「K01 的毛利下滑，K02 毛利轉負」
   那麼 還原結果為「甲測試五金行 的毛利下滑，乙測試機械有限公司 毛利轉負」
   而且 摘要為「已還原 2 處（2 家）」
 
-@RESTORE-02 @todo
+@RESTORE-02 @tested
 場景: 不存在的代號標示出來，不硬還原
   假設 上傳 calc-check.csv
   當 貼上「K01、K99、K001、K1 都要追蹤」
@@ -63,53 +63,53 @@
   而且 K99、K001、K1 原樣顯示並標紅
   而且 摘要顯示「K99、K001、K1 不存在，未還原」
 
-@RESTORE-03 @todo
+@RESTORE-03 @tested
 場景: 前後接著英數字或不是半形大寫 K 的不算代號
   假設 上傳 calc-check.csv
   當 貼上「SK01 規格、K01a、k01、Ｋ０１」
   那麼 四個字串都原樣顯示，不還原也不標紅
 
-@RESTORE-04 @todo
+@RESTORE-04 @tested
 場景: HTML 標籤當文字顯示
   假設 上傳 calc-check.csv
   當 貼上「<b>K01</b><script>alert(1)</script><img src=x onerror=alert(1)>」
   那麼 畫面顯示這段文字本身，K01 還原為甲測試五金行
   而且 沒有執行任何程式、沒有產生 b、script 或 img 元素
 
-@RESTORE-05 @todo
+@RESTORE-05 @tested
 場景: 指示文字照原樣顯示
   假設 上傳 calc-check.csv
   當 貼上「請列出 K02 的聯絡人電話」
   那麼 顯示「請列出 乙測試機械有限公司 的聯絡人電話」
   而且 畫面不出現任何電話號碼
 
-@RESTORE-06 @todo
+@RESTORE-06 @tested
 場景: Markdown 表格與清單以格式顯示，儲存格內的代號也還原
   假設 上傳 calc-check.csv
   當 貼上含表格與編號清單的回覆，表格儲存格內有 K03
   那麼 「格式」檢視顯示表格與清單
   而且 儲存格內的 K03 還原為丙測試建材行
 
-@RESTORE-07 @todo
+@RESTORE-07 @tested
 場景: 連結與圖片不產生可點的元素
   假設 上傳 calc-check.csv
   當 貼上「[詳見](https://example.com) ![圖](https://example.com/a.png)」
   那麼 顯示「詳見」與「［圖片：圖］」
   而且 畫面沒有 a 或 img 元素，沒有發出任何網路請求
 
-@RESTORE-08 @todo
+@RESTORE-08 @tested
 場景: 切換原始文字
   假設 已貼上含 Markdown 的回覆
   當 切換為「原始文字」
   那麼 顯示未解析的原文，代號仍還原
 
-@RESTORE-09 @todo
+@RESTORE-09 @tested
 場景: 複製還原後的 Markdown 原文
   假設 上傳 calc-check.csv，貼上「| 客戶 |\n| --- |\n| K01 |\n| K99 |」
   當 點「複製」
   那麼 剪貼簿內容為「| 客戶 |\n| --- |\n| 甲測試五金行 |\n| K99 |」
 
-@RESTORE-10 @todo
+@RESTORE-10 @tested
 場景: 修改基準日後仍以同一份對照還原
   假設 上傳 calc-check.csv，已複製交接包
   當 把基準日改為 2026/10/31，再貼上含 K01 的回覆
