@@ -50,7 +50,7 @@ describe('基準日與納入範圍', () => {
     })
     // 統編空白的列是待處理，只出現在 pending
     const report = computeMonthlyReport(
-      { rows: [valid], pending: [{ rowNo: 99, orderNo: 'SO2', reason: '統一編號空白' }] },
+      { rows: [valid], pending: [{ rowNo: 99, orderNo: 'SO2', customerName: '', issues: [] }] },
       '2026-11-30',
     )
     expect(report.total.total.revenue.toString()).toBe('40')

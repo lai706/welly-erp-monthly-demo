@@ -99,7 +99,7 @@ describe('逾期', () => {
         row({ orderNo: 'SO0003', dueDate: '2026-10-31', amount: '100' }),
         row({ orderNo: 'SO0003', dueDate: '2026-10-31', amount: '200' }),
       ],
-      [{ rowNo: 50, orderNo: 'SO0003', reason: '統一編號空白' }],
+      [{ rowNo: 50, orderNo: 'SO0003', customerName: '', issues: [] }],
       BASE,
     )
     expect(result.orders[0]!.amount.toString()).toBe('300')
@@ -109,7 +109,7 @@ describe('逾期', () => {
   it('沒有待處理明細的訂單不加附註', () => {
     const result = computeOverdue(
       [row({ orderNo: 'SO9', dueDate: '2026-10-31', amount: '100' })],
-      [{ rowNo: 50, orderNo: 'SO8', reason: '統一編號空白' }],
+      [{ rowNo: 50, orderNo: 'SO8', customerName: '', issues: [] }],
       BASE,
     )
     expect(result.orders[0]!.hasPendingLines).toBe(false)

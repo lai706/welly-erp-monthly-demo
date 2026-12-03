@@ -10,6 +10,8 @@ export interface CleanRow {
   customerCode: string
   customerName: string
   taxId: string
+  /** 品名，只供低於成本表顯示 */
+  productName: string
   qty: string
   /** 單價空白時為 null，顯示時以未稅金額 ÷ 數量回推；不參與計算 */
   unitPrice: string | null
@@ -20,12 +22,24 @@ export interface CleanRow {
   paidDate: string | null
 }
 
-/** 待處理列：整列不計入任何計算，只保留逾期附註需要的單號 */
+/** 待處理列的一個問題（spec/03） */
+export interface Issue {
+  /** 欄名；欄位數不符時為「整列」 */
+  field: string
+  /** 原始值，可能為空白 */
+  raw: string
+  reason: string
+}
+
+/** 待處理列：整列不計入任何計算；計算模組只用到列號與單號（逾期附註） */
 export interface PendingRow {
   rowNo: number
-  /** 原始字串，可能為空白 */
+  /** 原始字串（去除前後空白），可能為空白；欄位數不符時一律空白 */
   orderNo: string
-  reason: string
+  /** 原始字串（去除前後空白），供待處理表顯示 */
+  customerName: string
+  /** 依欄位在 CSV 中的順序排列 */
+  issues: Issue[]
 }
 
 export interface CalcInput {

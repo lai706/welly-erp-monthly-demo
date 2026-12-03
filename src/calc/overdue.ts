@@ -19,7 +19,7 @@ export interface OverdueResult {
 
 /**
  * 以訂單單號彙總：合計 > 0、到基準日仍未收（收款日期空白或晚於基準日）、到期日早於基準日。
- * rows 應已依基準日篩選；同單號日期一致性已由 splitInconsistentOrders 處理（CALC-20～27）。
+ * rows 應已依基準日篩選；同單號日期一致性已由清洗模組處理（CALC-20～27、src/clean/orderConsistency.ts）。
  */
 export function computeOverdue(
   rows: readonly CleanRow[],

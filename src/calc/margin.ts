@@ -80,7 +80,7 @@ function marginRow(rows: readonly CleanRow[], months: readonly string[]): Margin
 }
 
 /** 依出現次數由多到少，次數相同依第一次出現的順序；空白略過 */
-function byFrequency(values: readonly string[]): string[] {
+export function byFrequency(values: readonly string[]): string[] {
   const counts = new Map<string, number>()
   for (const v of values.map((s) => s.trim())) {
     if (v !== '') counts.set(v, (counts.get(v) ?? 0) + 1)
