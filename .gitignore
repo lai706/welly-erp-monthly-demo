@@ -40,3 +40,27 @@ __screenshots__/
 
 test-results/
 playwright-report/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Cloudflare
+.wrangler/
+.dev.vars*
+
+# Playwright
+/blob-report/
+/playwright/.cache/
+
+# Claude Code（個人設定）
+.claude/settings.local.json
+
+# ERP 資料檔：只允許 data/samples 內的虛構示範檔進版控，避免真實匯出檔被誤 commit
+*.csv
+*.xls
+*.xlsx
+!data/samples/**/*.csv
