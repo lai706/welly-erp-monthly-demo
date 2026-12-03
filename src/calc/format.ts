@@ -32,6 +32,12 @@ export function formatAmount(value: Big): string {
   return withThousands(fixed(value, 0))
 }
 
+/** 數量：原值，整數部分加千分位 */
+export function formatQty(value: Big): string {
+  const [int, frac] = value.toFixed().split('.')
+  return withThousands(int!) + (frac ? `.${frac}` : '')
+}
+
 /** 單價、單位成本：小數 2 位 */
 export function formatUnitPrice(value: Big): string {
   return withThousands(fixed(value, 2))

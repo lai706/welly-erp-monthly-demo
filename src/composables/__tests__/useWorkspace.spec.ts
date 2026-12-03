@@ -137,4 +137,50 @@ describe('工作區狀態', () => {
     expect(ws.state.clean).toBeNull()
     expect(ws.hasData.value).toBe(false)
   })
+
+  it('上傳後基準日為預設值，報表依基準日計算', async () => {
+    const ws = await loaded('variant/calc-check.csv')
+    expect(ws.state.baseDate).toBe('2026-11-30')
+    expect(ws.report.value?.months).toEqual(['2026-09', '2026-10', '2026-11'])
+  })
+
+  it('[RPT-10] 修改基準日後整份報表重算，恢復預設回到月底', async () => {
+    const ws = await loaded('variant/calc-check.csv')
+    ws.setBaseDate('2026-10-31')
+    expect(ws.report.value?.months).toEqual(['2026-09', '2026-10'])
+    ws.resetBaseDate()
+    expect(ws.state.baseDate).toBe('2026-11-30')
+  })
+
+  it('基準日欄位清空或格式不符時保留原值', async () => {
+    const ws = await loaded('variant/calc-check.csv')
+    ws.setBaseDate('')
+    ws.setBaseDate('2026/10/31')
+    ws.setBaseDate('2026-02-30')
+    expect(ws.state.baseDate).toBe('2026-11-30')
+  })
+
+  it('[RPT-13] 到「檢查資料」查看：切到第 2 步並記住要標示的列', async () => {
+    const ws = await loaded()
+    ws.goTo(2)
+    ws.showPending(57)
+    expect(ws.state.step).toBe(1)
+    expect(ws.state.pendingFocus).toBe(57)
+    ws.goTo(2)
+    expect(ws.state.pendingFocus).toBeNull()
+    ws.showPending(57)
+    ws.clear()
+    expect(ws.state.pendingFocus).toBeNull()
+    expect(ws.state.baseDate).toBeNull()
+    expect(ws.report.value).toBeNull()
+  })
+
+  it('換檔後基準日改用新檔案的預設值', async () => {
+    const ws = await loaded('variant/calc-check.csv')
+    ws.setBaseDate('2026-10-31')
+    ws.goTo(0)
+    await ws.selectFiles([sampleFile('variant/erp-orders-2026-12-partial.csv')])
+    await ws.confirmReplace()
+    expect(ws.state.baseDate).toBe('2026-12-31')
+  })
 })

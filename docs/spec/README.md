@@ -38,7 +38,7 @@ Gherkin 使用繁體中文關鍵字（`功能`、`場景`、`假設`、`當`、`
 | [02-upload](02-upload.md)           | `UP`      | 上傳、編碼偵測、欄名驗證、錯誤檔案         | 已定義 |
 | [03-cleaning](03-cleaning.md)       | `CLEAN`   | 清洗結果分類、待處理原因、檢查資料畫面     | 已定義 |
 | [04-calculation](04-calculation.md) | `CALC`    | 基準日、收入／成本／毛利率、逾期、低於成本 | 已實作 |
-| [05-report](05-report.md)           | `RPT`     | 報表畫面                                   | 已定義 |
+| [05-report](05-report.md)           | `RPT`     | 報表畫面                                   | 已實作 |
 | [06-ai-package](06-ai-package.md)   | `PKG`     | 假名化、AI 交接包                          | 已定義 |
 | [07-restore](07-restore.md)         | `RESTORE` | 貼回與還原                                 | 已定義 |
 | 08-security                         | `SEC`     | 無對外請求、分頁隔離、CSP、XSS             | 未建立 |
@@ -60,8 +60,8 @@ brief 每條要求對應到哪些場景 ID。章節建立後再填入。
 | §5 毛利異常、逐月毛利率與變化                         | CALC-11～16、29        | @tested |
 | 補充 顯示位數與四捨五入（tech-stack §3.1）            | CALC-30～31            | @tested |
 | §5 低於成本的訂單                                     | CALC-17～19            | @tested |
-| §5 畫面呈現毛利異常、逐月毛利率、逾期、低於成本       | RPT-01～07、12～16     | @todo   |
-| §4 基準日可在畫面修改；提示與單一月份                 | RPT-08～11             | @todo   |
+| §5 畫面呈現毛利異常、逐月毛利率、逾期、低於成本       | RPT-01～07、12～16     | @tested |
+| §4 基準日可在畫面修改；提示與單一月份                 | RPT-08～11             | @tested |
 | §3 UTF-8 帶 BOM、欄位格式固定；CSV 必須支援           | UP-01～12              | @tested |
 | §3 輸入規格；§4 缺欄位等列為待處理並提示              | CLEAN-01～13           | @tested |
 | §5 交接包：假名代號、彙總指標、提示文字；複製下載一致 | PKG-01～11             | @todo   |

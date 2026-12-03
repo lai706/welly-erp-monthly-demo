@@ -3,6 +3,7 @@ import AppFooter from '@/components/AppFooter.vue'
 import AppHeader from '@/components/AppHeader.vue'
 import CheckStep from '@/components/steps/CheckStep.vue'
 import PlaceholderStep from '@/components/steps/PlaceholderStep.vue'
+import ReportStep from '@/components/steps/ReportStep.vue'
 import UploadStep from '@/components/steps/UploadStep.vue'
 import { useWorkspace } from '@/composables/useWorkspace'
 import { STEPS } from '@/composables/wizard'
@@ -20,6 +21,12 @@ const ws = useWorkspace()
         :key="ws.state.loadId"
         :file="ws.state.file"
         :clean="ws.state.clean"
+        :focus-row="ws.state.pendingFocus"
+      />
+      <ReportStep
+        v-else-if="ws.state.step === 2 && ws.report.value"
+        :key="ws.state.loadId"
+        :report="ws.report.value"
       />
       <PlaceholderStep v-else :title="STEPS[ws.state.step] ?? ''" />
     </main>

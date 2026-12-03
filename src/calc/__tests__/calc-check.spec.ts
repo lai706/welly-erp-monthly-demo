@@ -47,7 +47,10 @@ describe('calc-check 驗收（預設基準日 2026/11/30）', () => {
 
   it('基準日與月份', () => {
     expect(report.baseDate).toBe('2026-11-30')
+    expect(report.defaultBaseDate).toBe('2026-11-30')
     expect(report.months).toEqual(['2026-09', '2026-10', '2026-11'])
+    expect(report.dataRange).toEqual({ earliest: '2026-09-05', latest: '2026-11-30' })
+    expect(report.excluded).toBeNull()
   })
 
   it('收入／成本／毛利率', () => {
@@ -120,6 +123,12 @@ describe('calc-check 驗收（預設基準日 2026/11/30）', () => {
 
 describe('calc-check 驗收（基準日改為 2026/10/31）', () => {
   const report = reportAt('2026-10-31')
+
+  it('[RPT-10] 11/01～11/30 的 3 列不計入，資料區間不受基準日影響', () => {
+    expect(report.excluded).toEqual({ count: 3, from: '2026-11-01', to: '2026-11-30' })
+    expect(report.dataRange).toEqual({ earliest: '2026-09-05', latest: '2026-11-30' })
+    expect(report.defaultBaseDate).toBe('2026-11-30')
+  })
 
   it('只有 9、10 月，全體 7200／5100／29.2%', () => {
     expect(report.months).toEqual(['2026-09', '2026-10'])

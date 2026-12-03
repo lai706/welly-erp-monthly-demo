@@ -25,4 +25,30 @@ describe('低於成本', () => {
     expect(findBelowCost([row({ qty: '3', unitCost: '0.1', amount: '0.3' })])).toEqual([])
     expect(findBelowCost([row({ qty: '3', unitCost: '0.1', amount: '0.29' })])).toHaveLength(1)
   })
+
+  it('[CALC-19] 附上低於成本表需要的欄位，單價空白時回推並標示', () => {
+    const r = row({
+      orderDate: '2026-11-05',
+      productName: '測試螺帽',
+      qty: '10000',
+      unitPrice: null,
+      unitCost: '0.38',
+      amount: '3500',
+    })
+    const [b] = findBelowCost([r])
+    expect(b).toMatchObject({
+      orderDate: '2026-11-05',
+      productName: '測試螺帽',
+      unitPriceImplied: true,
+    })
+    expect(b!.qty.toString()).toBe('10000')
+    expect(b!.unitPrice.toString()).toBe('0.35')
+    expect(b!.unitCost.toString()).toBe('0.38')
+  })
+
+  it('單價有值時直接使用原始單價', () => {
+    const [b] = findBelowCost([row({ qty: '100', unitPrice: '2', unitCost: '3', amount: '200' })])
+    expect(b!.unitPrice.toString()).toBe('2')
+    expect(b!.unitPriceImplied).toBe(false)
+  })
 })

@@ -8,8 +8,8 @@ export interface OverdueOrder {
   amount: Big
   dueDate: string
   days: number
-  /** 同單號有待處理明細：金額只計有效列，畫面需附註「含待處理明細」（CALC-27） */
-  hasPendingLines: boolean
+  /** 同單號的待處理明細（依列號）：金額只計有效列，畫面需附註（CALC-27、RPT-13） */
+  pendingLines: PendingRow[]
 }
 
 export interface OverdueResult {
@@ -32,7 +32,13 @@ export function computeOverdue(
     if (list) list.push(r)
     else byOrder.set(r.orderNo, [r])
   }
-  const pendingOrders = new Set(pending.map((p) => p.orderNo))
+  const pendingByOrder = new Map<string, PendingRow[]>()
+  for (const p of [...pending].sort((a, b) => a.rowNo - b.rowNo)) {
+    if (p.orderNo === '') continue
+    const list = pendingByOrder.get(p.orderNo)
+    if (list) list.push(p)
+    else pendingByOrder.set(p.orderNo, [p])
+  }
 
   const orders: OverdueOrder[] = []
   for (const [orderNo, lines] of byOrder) {
@@ -46,7 +52,7 @@ export function computeOverdue(
         amount,
         dueDate,
         days: diffDays(dueDate, baseDate),
-        hasPendingLines: pendingOrders.has(orderNo),
+        pendingLines: pendingByOrder.get(orderNo) ?? [],
       })
     }
   }

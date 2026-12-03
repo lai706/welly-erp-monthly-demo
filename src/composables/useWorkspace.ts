@@ -3,6 +3,8 @@
  * 只存在記憶體（模組層級單例），不寫入任何瀏覽器儲存空間（tech-stack §3.3）。
  */
 import { computed, markRaw, reactive } from 'vue'
+import { computeMonthlyReport, defaultBaseDate } from '@/calc'
+import { addDays } from '@/calc/dates'
 import { cleanRecords, type CleanResult } from '@/clean'
 import { checkFiles, readCsv, type Encoding, type UploadError } from '@/upload'
 import { canGoTo } from './wizard'
@@ -28,6 +30,15 @@ interface State {
   loadId: number
   /** 已有資料時選的新檔案，等使用者確認（spec/02 UP-12） */
   replaceFile: File | null
+  /** 結帳基準日 `YYYY-MM-DD`；上傳時設為預設值（spec/04 CALC-01） */
+  baseDate: string | null
+  /** 從報表跳到檢查資料時要標示的待處理列號（spec/05 RPT-13） */
+  pendingFocus: number | null
+}
+
+/** 只接受存在的日期；`<input type="date">` 清空時為空字串 */
+function isIsoDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && addDays(value, 0) === value
 }
 
 const initial = (): State => ({
@@ -40,11 +51,17 @@ const initial = (): State => ({
   uploadError: null,
   loading: false,
   replaceFile: null,
+  baseDate: null,
+  pendingFocus: null,
 })
 
 export function createWorkspace() {
   const state = reactive<State>(initial())
   const hasData = computed(() => state.clean !== null)
+  /** 月結報表；第 3 步與交接包共用，基準日改變時整份重算 */
+  const report = computed(() =>
+    state.clean && state.baseDate ? computeMonthlyReport(state.clean, state.baseDate) : null,
+  )
 
   function clear() {
     Object.assign(state, { ...initial(), loadId: state.loadId })
@@ -53,6 +70,8 @@ export function createWorkspace() {
   function goTo(step: number) {
     if (!canGoTo(step, hasData.value)) return
     if (step === 0 && state.step !== 0) state.resumeStep = state.step
+    // 標示只在這次跳轉有效，離開檢查資料後就不再標示
+    if (step !== 1) state.pendingFocus = null
     state.step = step
     state.maxStep = Math.max(state.maxStep, step)
   }
@@ -72,6 +91,8 @@ export function createWorkspace() {
       state.file = { name: file.name, encoding: result.encoding, totalRows: result.records.length }
       // 清洗結果只會整份替換，不需要深層響應式
       state.clean = markRaw(cleanRecords(result.records))
+      state.baseDate = defaultBaseDate(state.clean.rows)
+      state.pendingFocus = null
       state.uploadError = null
       state.loadId += 1
       state.step = 1
@@ -112,13 +133,31 @@ export function createWorkspace() {
     state.replaceFile = null
   }
 
+  function setBaseDate(value: string) {
+    if (state.clean && isIsoDate(value)) state.baseDate = value
+  }
+
+  function resetBaseDate() {
+    if (state.clean) state.baseDate = defaultBaseDate(state.clean.rows)
+  }
+
+  /** 從逾期帳款表跳到第 2 步的待處理清單並標示該列 */
+  function showPending(rowNo: number) {
+    state.pendingFocus = rowNo
+    goTo(1)
+  }
+
   return {
     /** 只讀；一律透過下方的動作修改 */
     state: state as Readonly<State>,
     hasData,
+    report,
     selectFiles,
     confirmReplace,
     cancelReplace,
+    setBaseDate,
+    resetBaseDate,
+    showPending,
     goTo,
     resume,
     clear,

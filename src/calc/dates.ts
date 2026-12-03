@@ -25,6 +25,13 @@ export function diffDays(a: string, b: string): number {
   return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86_400_000)
 }
 
+/** 往後 n 天（可為負數） */
+export function addDays(iso: string, n: number): string {
+  const [y, m, d] = parts(iso)
+  const t = new Date(Date.UTC(y, m - 1, d + n))
+  return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`
+}
+
 /** `2026-09-05` → `2026-09` */
 export function yearMonth(iso: string): string {
   return iso.slice(0, 7)

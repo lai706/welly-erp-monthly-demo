@@ -1,11 +1,31 @@
 <script setup lang="ts">
+import { nextTick, onMounted, useTemplateRef } from 'vue'
 import type { PendingRow } from '@/calc'
 
-defineProps<{ rows: readonly PendingRow[] }>()
+const props = defineProps<{
+  rows: readonly PendingRow[]
+  /** 要標示並捲動到的列號 */
+  highlight?: number | null
+}>()
+
+const root = useTemplateRef<{ $el: HTMLElement }>('table')
+
+onMounted(async () => {
+  if (props.highlight == null) return
+  await nextTick()
+  root.value?.$el.querySelector('tr.hl')?.scrollIntoView({ block: 'center' })
+})
 </script>
 
 <template>
-  <DataTable :value="[...rows]" data-key="rowNo" size="small" class="check-table">
+  <DataTable
+    ref="table"
+    :value="[...rows]"
+    data-key="rowNo"
+    size="small"
+    class="check-table"
+    :row-class="(data: PendingRow) => (data.rowNo === highlight ? 'hl' : '')"
+  >
     <Column field="rowNo" header="CSV 列號" class="r" header-class="r" />
     <Column field="orderNo" header="訂單單號" />
     <Column field="customerName" header="客戶" />
@@ -44,5 +64,12 @@ defineProps<{ rows: readonly PendingRow[] }>()
 }
 .reason {
   color: var(--app-bad);
+}
+/* 從月結報表跳過來時標示的列 */
+:deep(tr.hl) > td {
+  background: var(--app-primary-soft);
+}
+:deep(tr.hl) > td:first-child {
+  box-shadow: inset 4px 0 0 var(--app-primary);
 }
 </style>

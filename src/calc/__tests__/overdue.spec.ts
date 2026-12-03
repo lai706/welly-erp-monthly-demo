@@ -99,11 +99,15 @@ describe('逾期', () => {
         row({ orderNo: 'SO0003', dueDate: '2026-10-31', amount: '100' }),
         row({ orderNo: 'SO0003', dueDate: '2026-10-31', amount: '200' }),
       ],
-      [{ rowNo: 50, orderNo: 'SO0003', customerName: '', issues: [] }],
+      [
+        { rowNo: 52, orderNo: 'SO0003', customerName: '', issues: [] },
+        { rowNo: 50, orderNo: 'SO0003', customerName: '', issues: [] },
+        { rowNo: 51, orderNo: 'SO0004', customerName: '', issues: [] },
+      ],
       BASE,
     )
     expect(result.orders[0]!.amount.toString()).toBe('300')
-    expect(result.orders[0]!.hasPendingLines).toBe(true)
+    expect(result.orders[0]!.pendingLines.map((p) => p.rowNo)).toEqual([50, 52])
   })
 
   it('沒有待處理明細的訂單不加附註', () => {
@@ -112,7 +116,7 @@ describe('逾期', () => {
       [{ rowNo: 50, orderNo: 'SO8', customerName: '', issues: [] }],
       BASE,
     )
-    expect(result.orders[0]!.hasPendingLines).toBe(false)
+    expect(result.orders[0]!.pendingLines).toEqual([])
   })
 
   it('依逾期天數由多到少排序，天數相同依單號', () => {
