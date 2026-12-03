@@ -4,16 +4,15 @@
 
 ## 目前狀態
 
-- 純函式模組：`src/upload/`（讀檔）→ `src/clean/`（清洗，`cleanRecords`）→ `src/calc/`（計算，`computeMonthlyReport(input, baseDate)`；報表顯示文字與排序在 `reportView.ts`）→ `src/package/`（假名代號 `assignCodes`、交接包 `buildPackage`）→ `src/restore/`（代號辨識 `splitCodes`／`restoreText`／`summarize`、Markdown 白名單節點樹 `toNodes`、範例回覆 `SAMPLE_REPLY`）。
-- 畫面：第 1～5 步全部完成；UI-01/02/04、UP、CLEAN、CALC、RPT、PKG、RESTORE 全部 `@tested`（Vitest＋Playwright e2e）。
+- 純函式模組：`src/upload/`（讀檔）→ `src/clean/`（清洗，`cleanRecords`）→ `src/calc/`（計算，`computeMonthlyReport(input, baseDate)`；報表顯示文字與排序在 `reportView.ts`）→ `src/package/`（假名代號 `assignCodes`、交接包 `buildPackage`）→ `src/restore/`（代號辨識 `splitCodes`／`restoreText`／`summarize`、Markdown 白名單節點樹 `toNodes`、範例回覆 `SAMPLE_REPLY`）。範例檔：`src/samples/`（清單 `SAMPLE_GROUPS`、`loadSample(path)` 回傳 File）。
+- 畫面：第 1～5 步與範例檔視窗全部完成；UI、UP、CLEAN、CALC、RPT、PKG、RESTORE 全部 `@tested`（Vitest＋Playwright e2e）。
 - 狀態集中在 `src/composables/useWorkspace.ts`（模組層級單例；`createWorkspace()` 供測試）：`baseDate`、`report`、`codes`（假名對照，只隨換檔重算）、`packageText`、`exactAmounts`、`pendingFocus`、`reply`（貼上的回覆，換檔清空）。
-- 元件：`App.vue` → `AppHeader`、`AppFooter`、`steps/*`（`RestoreStep.vue` 為第 5 步）、`check/*`、`report/*`、`restore/MdNodes.ts`（render function，只輸出白名單元素）。
-- e2e：`e2e/upload|check|report|package|restore.spec.ts`，共用 `e2e/helpers.ts`；只跑 chromium、1366×768、headless；package／restore 以 `permissions` 開剪貼簿權限。
+- 元件：`App.vue` → `AppHeader`、`AppFooter`、`SampleDialog`（開關在 `useSampleDialog`，屬畫面狀態）、`steps/*`（`RestoreStep.vue` 為第 5 步）、`check/*`、`report/*`、`restore/MdNodes.ts`（render function，只輸出白名單元素）。
+- e2e：`e2e/upload|check|report|package|restore|samples.spec.ts`，共用 `e2e/helpers.ts`；只跑 chromium、1366×768、headless；package／restore 以 `permissions` 開剪貼簿權限。
 - 可操作原型（Artifact，非 repo 檔案）：https://claude.ai/artifact/RDZfYzwCVX2mFocJpWg6gL ，畫面討論以它為準。
 
 ## 下一步
 
-- 範例檔視窗（UI-03，backlog 高）：同時加上頂部列「範例檔」與第 1 步連結；以 `?url` import＋`<a download>`。
 - README（本機執行、虛構資料聲明）與部署（docs/deployment.md），backlog 高。
 
 ## 注意事項
@@ -27,6 +26,7 @@
 - `src/{calc,clean,upload,restore}/**` 由 ESLint 禁用 `new Date()`（無參數）與 `Date.now`；改了產生器要重跑 `npm run gen:data`。
 - 交接包：逾期只有 1 張時金額一律取到萬元；低於成本差額精確模式到元。PKG-03 以完整數字比對 main 檔每列未稅金額，改了交接包格式或資料都要重跑；提示文字的「300 字」不算資料。
 - 還原：marked 只用 `lexer()`；html／未知 token 以 `raw` 當文字，連結定義（`def`）不顯示，網址不進節點樹。摘要以回覆原文計算，與複製內容一致。改了 main 資料要確認 `SAMPLE_REPLY` 仍只有 K99 不存在（有測試）。
+- 範例檔以 `?inline` 載入（CSP 擋 fetch、`?raw` 會弄壞 Big5）；`data/samples/` 增刪檔案要同步 `src/samples/catalog.ts`（有測試比對）。`selectFiles` 會切回第 1 步顯示錯誤／換檔確認。
 - e2e 不要帶 `CI` 環境變數跑：`CI` 會改用 `npm run preview`（舊的 `dist/`）並重試，結果會失準。
 - router／pinia 仍是骨架（dev server 有 `No match found` 警告，無害），backlog「中」的清理項目處理。
 

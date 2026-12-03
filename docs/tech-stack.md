@@ -123,6 +123,8 @@
 
     `connect-src 'none'` 讓瀏覽器擋下任何對外請求（fetch、XHR、WebSocket），即使程式出錯也不會外洩資料，也是會議上證明「資料不離開瀏覽器」的有力依據。實際設定需在建置後驗證 PrimeVue 樣式是否需要 `'unsafe-inline'`。
 
+    範例檔（`src/samples/`）因此不用 fetch：以 `import.meta.glob` 加 `?inline` 打包成各自的 JS chunk（載入屬於 `script-src`），開視窗按「使用」或「下載」時才載入，再把 base64 解回原始 bytes。不用 `?raw`，因為它會把 Big5 與無效編碼的檔案當成 UTF-8 而失真。csv 不是 Vite 預設的資產類型，`vite.config.ts` 以 `assetsInclude` 加入。
+
 ### 2.8 Windows 使用環境
 
 客戶端極可能是 Windows 電腦，需處理：

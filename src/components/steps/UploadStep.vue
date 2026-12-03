@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useSampleDialog } from '@/composables/useSampleDialog'
 import { useWorkspace } from '@/composables/useWorkspace'
 
 const ws = useWorkspace()
+const samples = useSampleDialog()
 const input = ref<HTMLInputElement>()
 const dragging = ref(false)
 
@@ -103,7 +105,10 @@ function onDrop(e: DragEvent) {
       @change="onChange"
     />
 
-    <p class="safe"><i class="pi pi-lock" aria-hidden="true" />資料只在這台電腦處理，不會上傳</p>
+    <div class="meta">
+      <p class="safe"><i class="pi pi-lock" aria-hidden="true" />資料只在這台電腦處理，不會上傳</p>
+      <button type="button" class="link" @click="samples.show()">沒有檔案？使用範例檔</button>
+    </div>
   </section>
 </template>
 
@@ -186,12 +191,35 @@ function onDrop(e: DragEvent) {
 .big {
   font-size: 1.6rem;
 }
+.meta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 0.88rem;
+}
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--app-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link:hover {
+  color: var(--app-fg);
+}
+.link:focus-visible {
+  outline: 2px solid var(--app-fg);
+  outline-offset: 2px;
+}
 .safe {
   display: inline-flex;
   justify-content: center;
   align-items: center;
   gap: 6px;
   color: var(--app-ok);
-  font-size: 0.88rem;
 }
 </style>

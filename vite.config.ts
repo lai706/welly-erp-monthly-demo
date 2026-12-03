@@ -17,6 +17,8 @@ export default defineConfig({
       dts: 'src/components.d.ts',
     }),
   ],
+  // 範例檔以 `?inline` 載入（src/samples），csv 不是 Vite 預設的資產類型
+  assetsInclude: ['**/*.csv'],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

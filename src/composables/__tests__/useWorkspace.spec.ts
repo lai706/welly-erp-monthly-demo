@@ -111,6 +111,17 @@ describe('工作區狀態', () => {
     expect(ws.state.uploadError?.title).toBe('檔案裡沒有資料')
   })
 
+  it('[UI-05] 在其他步驟選了範例檔：回到第 1 步顯示換檔確認，「繼續」可回原步驟', async () => {
+    const ws = await loaded()
+    ws.goTo(2)
+    await ws.selectFiles([sampleFile('variant/erp-orders-b.csv')])
+    expect(ws.state.step).toBe(0)
+    expect(ws.state.replaceFile?.name).toBe('erp-orders-b.csv')
+    ws.cancelReplace()
+    ws.resume()
+    expect(ws.state.step).toBe(2)
+  })
+
   it('已有資料時選了非 CSV 檔，先顯示錯誤，不清除目前的資料', async () => {
     const ws = await loaded()
     ws.goTo(0)

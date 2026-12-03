@@ -123,17 +123,22 @@ export function createWorkspace() {
     }
   }
 
-  /** 選檔、拖放共用。份數、副檔名、大小不必讀內容，先檢查，已有資料時也不必清除 */
+  /**
+   * 選檔、拖放、範例檔共用。份數、副檔名、大小不必讀內容，先檢查，已有資料時也不必清除。
+   * 範例檔可以在任何步驟選，所以錯誤與換檔確認都切回第 1 步顯示（UP-12、UI-05）。
+   */
   async function selectFiles(files: readonly File[]) {
     if (state.loading) return
     const error = checkFiles(files)
     if (error) {
+      goTo(0)
       state.uploadError = error
       return
     }
     const file = files[0]
     if (!file) return
     if (hasData.value) {
+      goTo(0)
       state.uploadError = null
       state.replaceFile = file
       return

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useSampleDialog } from '@/composables/useSampleDialog'
 import { useWorkspace } from '@/composables/useWorkspace'
 import StepNav from './StepNav.vue'
 
 const ws = useWorkspace()
+const samples = useSampleDialog()
 const confirm = ref<{ toggle: (e: Event) => void; hide: () => void }>()
 
 function doClear() {
@@ -20,6 +22,13 @@ function doClear() {
           <span class="logo"><i class="pi pi-chart-bar" aria-hidden="true" /></span>
           月結報表小工具
         </div>
+        <Button
+          label="範例檔"
+          icon="pi pi-file"
+          severity="secondary"
+          text
+          @click="samples.show()"
+        />
         <Button
           v-if="ws.hasData.value"
           label="清除資料"

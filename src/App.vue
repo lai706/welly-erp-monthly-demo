@@ -4,6 +4,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import CheckStep from '@/components/steps/CheckStep.vue'
 import PackageStep from '@/components/steps/PackageStep.vue'
 import ReportStep from '@/components/steps/ReportStep.vue'
+import SampleDialog from '@/components/SampleDialog.vue'
 import RestoreStep from '@/components/steps/RestoreStep.vue'
 import UploadStep from '@/components/steps/UploadStep.vue'
 import { useWorkspace } from '@/composables/useWorkspace'
@@ -41,6 +42,7 @@ const ws = useWorkspace()
       />
     </main>
     <AppFooter />
+    <SampleDialog />
   </div>
 </template>
 
