@@ -11,7 +11,6 @@
 - [ ] 範例檔下載 modal — 介面提供一個小 modal，可隨時下載 `data/samples/` 的示範檔（以 `?url` import 加上 `<a download>`，不受 CSP `connect-src 'none'` 限制）。公開網址的使用者沒有 ERP 檔也能跑完流程（brief §6）
 - [ ] README：本機執行方式與「虛構測試資料」聲明（brief §6、§7）
 - [ ] 部署與部署後驗收 — 見 [deployment.md](./deployment.md)（brief §6）
-- [ ] 補兩份錯誤示範檔 — 產生器新增 `errors/row-field-count.csv`、`errors/encoding-invalid.csv`，並登記到 `samples.md`（`spec/02` UP-03、UP-08）
 
 ## 中（有了更好）
 

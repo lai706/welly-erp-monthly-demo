@@ -1,21 +1,15 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import Papa from 'papaparse'
+import { readCsv } from '@/upload'
 import { COLUMN_INDEX } from '../columns'
 import type { ParsedRecord } from '../types'
 
-/**
- * 讀取 `data/samples/` 下的 UTF-8 示範檔，去掉欄名列，回傳帶 CSV 行號的資料列。
- * 示範檔沒有空白行與跨行欄位，行號＝索引 + 1；正式讀檔流程見 spec/02。
- */
+/** 以正式讀檔流程（spec/02）讀取 `data/samples/` 下的示範檔，回傳不含欄名列、帶 CSV 行號的資料列 */
 export function loadSample(path: string): ParsedRecord[] {
   // jsdom 環境的 import.meta.url 不是 file:，改以 vitest root（專案根目錄）為準
-  const text = readFileSync(resolve(process.cwd(), 'data/samples', path), 'utf8').replace(/^﻿/, '')
-  const { data } = Papa.parse<string[]>(text, { header: false, dynamicTyping: false })
-  return data
-    .map((fields, i) => ({ rowNo: i + 1, fields }))
-    .slice(1)
-    .filter((r) => !(r.fields.length === 1 && r.fields[0] === ''))
+  const result = readCsv(new Uint8Array(readFileSync(resolve(process.cwd(), 'data/samples', path))))
+  if (!result.ok) throw new Error(`${path} 無法讀取：${result.error.title}`)
+  return result.records
 }
 
 export function loadManifest(): {

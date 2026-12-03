@@ -42,20 +42,20 @@
 
 ## errors/：每份只放一種狀況，每份 3～5 筆
 
-| 檔案                       | 狀況                           | 預期結果          |
-| -------------------------- | ------------------------------ | ----------------- |
-| `empty.csv`                | 0 bytes                        | 整份拒收          |
-| `header-only.csv`          | 只有欄名列                     | 整份拒收          |
-| `header-wrong-name.csv`    | 欄名不符                       | 整份拒收          |
-| `header-wrong-order.csv`   | 欄位順序不符                   | 整份拒收          |
-| `taxid-blank.csv`          | 統編空白                       | 待處理            |
-| `taxid-format.csv`         | 統編 7 碼、含英文字母          | 警告              |
-| `date-invalid.csv`         | 單據日期無法解析               | 待處理            |
-| `payment-date-invalid.csv` | 收款日期無法解析               | 待處理            |
-| `number-invalid.csv`       | 數字欄位轉換後仍不是數字       | 待處理            |
-| `order-dates-mismatch.csv` | 同一訂單單號的帳款到期日不一致 | 該單號 2 列待處理 |
-| `price-blank-qty-zero.csv` | 單價空白且數量為 0             | 待處理            |
+| 檔案                       | 狀況                                         | 預期結果          |
+| -------------------------- | -------------------------------------------- | ----------------- |
+| `empty.csv`                | 0 bytes                                      | 整份拒收          |
+| `header-only.csv`          | 只有欄名列                                   | 整份拒收          |
+| `header-wrong-name.csv`    | 欄名不符                                     | 整份拒收          |
+| `header-wrong-order.csv`   | 欄位順序不符                                 | 整份拒收          |
+| `taxid-blank.csv`          | 統編空白                                     | 待處理            |
+| `taxid-format.csv`         | 統編 7 碼、含英文字母                        | 警告              |
+| `date-invalid.csv`         | 單據日期無法解析                             | 待處理            |
+| `payment-date-invalid.csv` | 收款日期無法解析                             | 待處理            |
+| `number-invalid.csv`       | 數字欄位轉換後仍不是數字                     | 待處理            |
+| `order-dates-mismatch.csv` | 同一訂單單號的帳款到期日不一致               | 該單號 2 列待處理 |
+| `price-blank-qty-zero.csv` | 單價空白且數量為 0                           | 待處理            |
+| `row-field-count.csv`      | 第 3 行備註含未加引號的逗號（21 欄）         | 該列待處理        |
+| `encoding-invalid.csv`     | 第 2 行備註含 `0xFF`（UTF-8 與 Big5 都無效） | 整份拒收          |
 
 `taxid-format.csv` 只產生警告，放在這裡是因為用途相同：每份只示範一種狀況。
-
-`row-field-count.csv`（某列欄位數不是 20）與 `encoding-invalid.csv`（無法解碼）尚未產生，規格見 `docs/spec/02-upload.md`。

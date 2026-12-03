@@ -6,24 +6,24 @@
 
 ## 1. 選型總覽
 
-| 類別          | 選擇                                 | 備註                                          |
-| ------------- | ------------------------------------ | --------------------------------------------- |
-| 框架          | Vue 3（`<script setup>`）+ Vite      |                                               |
-| 語言          | TypeScript（`strict: true`）         |                                               |
-| 執行環境      | Node 26.14.0（`.nvmrc`）             |                                               |
-| UI 框架       | PrimeVue 4.5.5（Aura 主題）          | 不使用 5.x（已改為商業授權）；主色 `#feda5b`  |
-| 欄位驗證      | Zod 4                                | 逐列 `safeParse`，失敗列進待處理清單          |
-| Markdown 解析 | marked 18.2.1                        | 只用 `lexer()`，自行組成 Vue 元件，不產生 HTML |
-| CSV 解析      | PapaParse                            | POC 不支援 Excel 匯入                         |
-| 檔案編碼      | UTF-8（嚴格解碼），失敗時改用 Big5   | 使用瀏覽器原生 `TextDecoder`，不需套件        |
-| 日期處理      | date-fns                             | 民國年轉換需自行實作                          |
-| 金額計算      | big.js                               | 避免浮點數誤差，四捨五入與 Excel 一致         |
-| 狀態管理      | Vue composables（不使用 Pinia）      | 資料只存在記憶體                              |
-| 測試          | Vitest；Playwright（e2e）            | Playwright 瀏覽器尚未下載                     |
-| Mock 資料產生 | Node 腳本（`tsx` 執行）+ 固定亂數種子 | 不使用 faker 中文名稱                         |
-| 程式碼品質    | ESLint + Prettier                    | 啟用 `vue/no-v-html`                          |
-| 套件管理      | npm，精確版本 + lockfile             | `.npmrc` 設定 `save-exact=true`               |
-| 部署          | Cloudflare Pages                     | 透過 `_headers` 設定 CSP，關閉 Web Analytics  |
+| 類別          | 選擇                                  | 備註                                           |
+| ------------- | ------------------------------------- | ---------------------------------------------- |
+| 框架          | Vue 3（`<script setup>`）+ Vite       |                                                |
+| 語言          | TypeScript（`strict: true`）          |                                                |
+| 執行環境      | Node 26.14.0（`.nvmrc`）              |                                                |
+| UI 框架       | PrimeVue 4.5.5（Aura 主題）           | 不使用 5.x（已改為商業授權）；主色 `#feda5b`   |
+| 欄位驗證      | Zod 4                                 | 逐列 `safeParse`，失敗列進待處理清單           |
+| Markdown 解析 | marked 18.2.1                         | 只用 `lexer()`，自行組成 Vue 元件，不產生 HTML |
+| CSV 解析      | PapaParse                             | POC 不支援 Excel 匯入                          |
+| 檔案編碼      | UTF-8（嚴格解碼），失敗時改用 Big5    | 使用瀏覽器原生 `TextDecoder`，不需套件         |
+| 日期處理      | date-fns                              | 民國年轉換需自行實作                           |
+| 金額計算      | big.js                                | 避免浮點數誤差，四捨五入與 Excel 一致          |
+| 狀態管理      | Vue composables（不使用 Pinia）       | 資料只存在記憶體                               |
+| 測試          | Vitest；Playwright（e2e）             | Playwright 瀏覽器尚未下載                      |
+| Mock 資料產生 | Node 腳本（`tsx` 執行）+ 固定亂數種子 | 不使用 faker 中文名稱                          |
+| 程式碼品質    | ESLint + Prettier                     | 啟用 `vue/no-v-html`                           |
+| 套件管理      | npm，精確版本 + lockfile              | `.npmrc` 設定 `save-exact=true`                |
+| 部署          | Cloudflare Pages                      | 透過 `_headers` 設定 CSP，關閉 Web Analytics   |
 
 ---
 
@@ -50,7 +50,7 @@
 ### 2.4 PapaParse（CSV 解析）
 
 - 選擇理由：目前只需處理 CSV，PapaParse 輕量、專注，預設 `dynamicTyping: false`，所有值都以字串讀入，能保留前導零。
-- 建議設定：`header: true`、`dynamicTyping: false`、`skipEmptyLines: 'greedy'`。
+- 設定：`header: false`、`dynamicTyping: false`、`delimiter: ','`，以 `step` 逐列讀取。欄名列自行比對；不開 `skipEmptyLines`，改為自行濾空列，才能保留 CSV 實際行號（被跳過的空行會併進下一列的 `meta.cursor` 範圍，無法推回行號）。實作在 `src/upload/parseCsv.ts`。
 - **自行用 `TextDecoder` 讀檔，轉成字串後再交給 PapaParse**，原因：
   - 官方文件只寫明「字串輸入會自動去除 BOM」，自己讀檔能確定 BOM 被處理掉。
   - 可以自己控制編碼偵測（見 2.8）。
@@ -60,6 +60,7 @@
 
 - 只處理 CSV 用不到它的完整功能，體積較大。
 - **安全上的坑**：npm 上的 `xlsx` 停在 0.18.5，官方說明這是過期版本，最新版只能從 `https://cdn.sheetjs.com/` 安裝。舊版有已公開的安全漏洞（原型污染、ReDoS），容易誤裝。
+
 #### Excel 匯入：POC 不支援
 
 - brief 將 Excel 列為選配，POC 只處理 CSV，demo 後若確有需要再評估。
@@ -71,12 +72,12 @@
 - TypeScript 原生支援、純函式、tree-shakable，方便寫測試。
 - 預計使用的函式：
 
-  | 用途                     | 函式                                          |
-  | ------------------------ | --------------------------------------------- |
-  | 解析並驗證日期           | `parse` + `isValid`                           |
-  | 結帳基準日（月底）       | `endOfMonth`                                  |
-  | 逾期天數                 | `differenceInCalendarDays`（只看日期不看時分） |
-  | 月份分組 key             | `format(d, 'yyyy-MM')`                        |
+  | 用途               | 函式                                           |
+  | ------------------ | ---------------------------------------------- |
+  | 解析並驗證日期     | `parse` + `isValid`                            |
+  | 結帳基準日（月底） | `endOfMonth`                                   |
+  | 逾期天數           | `differenceInCalendarDays`（只看日期不看時分） |
+  | 月份分組 key       | `format(d, 'yyyy-MM')`                         |
 
 - **民國年 date-fns 不支援，需自行實作**：拆出年份加 1911，組成西元字串後再走同一條 `parse` 流程。
 - `parse` 的參考日期參數一律傳固定值。
@@ -128,7 +129,8 @@
 
 - **檔案編碼**：支援 UTF-8 與 Big5，自動偵測。
   - 考量：brief 寫 UTF-8，但客戶未提供真實資料，demo 時經理會當場上傳自己的匯出檔。國產 ERP 舊版匯出、或經理用 Excel 開啟後另存「CSV（逗號分隔）」，都會是 Big5（CP950），只支援 UTF-8 會在現場整份亂碼或報錯。瀏覽器原生 `TextDecoder` 即支援 `big5`，成本低。
-  - 流程：先以 `new TextDecoder('utf-8', { fatal: true })` 嚴格解碼；失敗則改用 `TextDecoder('big5')`；兩者皆失敗則顯示錯誤訊息與匯出建議。**UTF-8 必須用嚴格模式**，不可把亂碼當正常資料往下算。
+  - 流程：先以 `new TextDecoder('utf-8', { fatal: true })` 嚴格解碼；失敗則改用 `TextDecoder('big5', { fatal: true })`；兩者皆失敗則顯示錯誤訊息與匯出建議。**UTF-8 必須用嚴格模式**，不可把亂碼當正常資料往下算。
+  - **Node 的 Big5 `fatal` 不可靠**：遇到 `0xFF`、`0x80` 等無效位元組會直接略過、不丟錯（瀏覽器依 WHATWG 會丟錯）。單元測試跑在 Node，所以解碼前先自行檢查 Big5 位元組結構（`src/upload/decode.ts` 的 `isBig5Bytes`），解出 `U+FFFD` 也視為失敗。
   - 畫面上顯示偵測到的編碼。
   - 中文 Big5 內容幾乎不可能剛好是合法 UTF-8，偵測可靠。
   - 殘餘風險：少數罕用字或自行造字在 Big5 轉換後可能顯示錯誤。

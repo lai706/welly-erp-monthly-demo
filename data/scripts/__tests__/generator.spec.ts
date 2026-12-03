@@ -104,7 +104,9 @@ describe('brief §7 下限與合成規範', () => {
   })
 
   it('所有 8 碼統編的檢查碼都無效', () => {
-    const csvFiles = files.filter((f) => f.path.endsWith('.csv') && !f.path.includes('big5'))
+    const csvFiles = files.filter(
+      (f) => f.path.endsWith('.csv') && !f.path.includes('big5') && !f.path.includes('encoding'),
+    )
     const ids = csvFiles
       .flatMap((f) => parse(decode(f.bytes)).slice(1))
       .map((row) => row[COL.統一編號] ?? '')
@@ -408,9 +410,11 @@ describe('variant 與 errors', () => {
     expect(rows.length - 1).toBeLessThanOrEqual(19)
   })
 
-  it('errors/：11 份，empty.csv 為 0 bytes，其餘每份 3～5 筆', () => {
-    const errorFiles = files.filter((f) => f.path.startsWith('errors/'))
-    expect(errorFiles).toHaveLength(11)
+  it('errors/：13 份，empty.csv 為 0 bytes，其餘每份 3～5 筆', () => {
+    const errorFiles = files
+      .filter((f) => f.path.startsWith('errors/'))
+      .filter((f) => !f.path.endsWith('encoding-invalid.csv'))
+    expect(errorFiles).toHaveLength(12)
     expect(fileOf('errors/empty.csv')).toHaveLength(0)
     expect(parse(decode(fileOf('errors/header-only.csv')))).toEqual([[...HEADER]])
     const outOfRange = errorFiles
@@ -421,6 +425,19 @@ describe('variant 與 errors', () => {
       })
       .map((f) => f.path)
     expect(outOfRange).toEqual([])
+  })
+
+  it('errors/row-field-count.csv：只有第 3 行是 21 欄，其餘 20 欄', () => {
+    const rows = parse(decode(fileOf('errors/row-field-count.csv')))
+    expect(rows.map((r) => r.length)).toEqual([20, 20, 21, 20])
+  })
+
+  it('errors/encoding-invalid.csv：含 0xFF，UTF-8 嚴格解碼失敗，其餘內容為 3 筆', () => {
+    const bytes = fileOf('errors/encoding-invalid.csv')
+    expect(bytes.filter((b) => b === 0xff)).toHaveLength(1)
+    expect(() => decode(bytes)).toThrow(TypeError)
+    const withoutFf = bytes.filter((b) => b !== 0xff)
+    expect(parse(decode(withoutFf))).toHaveLength(4)
   })
 
   it('errors/ 的欄名錯誤檔確實與規格不符', () => {

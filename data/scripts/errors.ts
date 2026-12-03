@@ -85,6 +85,10 @@ export function buildErrors(): { name: string; bytes: Uint8Array }[] {
   orderDatesMismatch[1]![COL.訂單單號] = 'ER0001'
   orderDatesMismatch[1]![COL.帳款到期日] = '2026/10/31'
   orderDatesMismatch[1]![COL.收款日期] = orderDatesMismatch[0]![COL.收款日期]!
+  // 第 2 列的備註含未加引號的逗號：拆成兩個值，toCsv 不會替它們加引號 → 21 欄（UP-08）
+  const rowFieldCount = baseRows()
+  rowFieldCount[1]!.splice(COL.備註, 1, '急件', '請先出貨')
+
   const files: [string, string][] = [
     ['empty.csv', ''],
     ['header-only.csv', toCsv([])],
@@ -117,6 +121,20 @@ export function buildErrors(): { name: string; bytes: Uint8Array }[] {
         ),
       ),
     ],
+    ['row-field-count.csv', toCsv(rowFieldCount)],
   ]
-  return files.map(([name, text]) => ({ name, bytes: utf8(text) }))
+  return [
+    ...files.map(([name, text]) => ({ name, bytes: utf8(text) })),
+    { name: 'encoding-invalid.csv', bytes: withInvalidByte() },
+  ]
+}
+
+/** 0xFF 在 UTF-8 與 Big5 都不是合法位元組（UP-03）；插在第 1 列備註 */
+function withInvalidByte(): Uint8Array {
+  const rows = baseRows()
+  rows[0]![COL.備註] = '#INVALID#'
+  const bytes = utf8(toCsv(rows))
+  const marker = utf8('#INVALID#')
+  const at = bytes.findIndex((_, i) => marker.every((b, j) => bytes[i + j] === b))
+  return new Uint8Array([...bytes.subarray(0, at), 0xff, ...bytes.subarray(at + marker.length)])
 }

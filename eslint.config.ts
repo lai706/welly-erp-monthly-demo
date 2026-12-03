@@ -31,10 +31,10 @@ export default defineConfigWithVueTs(
   },
 
   {
-    // 計算與清洗邏輯不得使用系統日期，一律以基準日為準（CLAUDE.md、spec/04 CALC-28）
+    // 讀檔、計算與清洗邏輯不得使用系統日期，一律以基準日為準（CLAUDE.md、spec/04 CALC-28）
     name: 'app/no-system-date',
-    files: ['src/calc/**/*.ts', 'src/clean/**/*.ts'],
-    ignores: ['src/calc/**/__tests__/**', 'src/clean/**/__tests__/**'],
+    files: ['src/calc/**/*.ts', 'src/clean/**/*.ts', 'src/upload/**/*.ts'],
+    ignores: ['src/calc/**/__tests__/**', 'src/clean/**/__tests__/**', 'src/upload/**/__tests__/**'],
     rules: {
       'no-restricted-syntax': [
         'error',
