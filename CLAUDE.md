@@ -8,6 +8,7 @@
 **流程**
 
 - 不可擅自 `git commit`：只有使用者明確要求或同意時才能 commit（執行時系統也會再詢問一次）。任務完成後列出變更檔案與建議的 commit 訊息，等使用者決定。
+- commit 訊息格式為 `type(scope): 繁體中文說明`（Conventional Commits，type 與 scope 用英文），內文也用繁體中文。
 - 不可 `git push`，也不可執行會丟棄未提交變更的指令（`reset --hard`、`clean`、`restore`、`checkout --`、`stash drop`）。
 - 不可修改 `docs/project-brief.md`。brief 與其他文件衝突時，以 brief 為準，並停下來詢問使用者。
 - 新增套件前先確認授權並詢問使用者；一律寫入精確版本。
