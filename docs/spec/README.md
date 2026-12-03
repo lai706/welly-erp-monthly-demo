@@ -39,7 +39,7 @@ Gherkin 使用繁體中文關鍵字（`功能`、`場景`、`假設`、`當`、`
 | [03-cleaning](03-cleaning.md)       | `CLEAN`   | 清洗結果分類、待處理原因、檢查資料畫面     | 已定義 |
 | [04-calculation](04-calculation.md) | `CALC`    | 基準日、收入／成本／毛利率、逾期、低於成本 | 已實作 |
 | [05-report](05-report.md)           | `RPT`     | 報表畫面                                   | 已實作 |
-| [06-ai-package](06-ai-package.md)   | `PKG`     | 假名化、AI 交接包                          | 已定義 |
+| [06-ai-package](06-ai-package.md)   | `PKG`     | 假名化、AI 交接包                          | 已實作 |
 | [07-restore](07-restore.md)         | `RESTORE` | 貼回與還原                                 | 已定義 |
 | 08-security                         | `SEC`     | 無對外請求、分頁隔離、CSP、XSS             | 未建立 |
 | 09-nfr                              | `NFR`     | 繁中、解析度、瀏覽器、字型                 | 未建立 |
@@ -64,7 +64,7 @@ brief 每條要求對應到哪些場景 ID。章節建立後再填入。
 | §4 基準日可在畫面修改；提示與單一月份                 | RPT-08～11             | @tested |
 | §3 UTF-8 帶 BOM、欄位格式固定；CSV 必須支援           | UP-01～12              | @tested |
 | §3 輸入規格；§4 缺欄位等列為待處理並提示              | CLEAN-01～13           | @tested |
-| §5 交接包：假名代號、彙總指標、提示文字；複製下載一致 | PKG-01～11             | @todo   |
+| §5 交接包：假名代號、彙總指標、提示文字；複製下載一致 | PKG-01～11             | @tested |
 | §5 貼回還原；不存在代號標示；HTML 與指示當純文字      | RESTORE-01～10、PKG-11 | @todo   |
 | §6 首頁一句話說明；不需登入即可跑完流程               | UI-01～02、04          | @tested |
 | §6 範例檔視窗                                         | UI-03                  | @todo   |

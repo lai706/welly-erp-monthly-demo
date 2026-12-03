@@ -22,6 +22,7 @@ declare module 'vue' {
     MarginTable: typeof import('./components/report/MarginTable.vue')['default']
     Message: typeof import('primevue/message')['default']
     OverdueTable: typeof import('./components/report/OverdueTable.vue')['default']
+    PackageStep: typeof import('./components/steps/PackageStep.vue')['default']
     PendingTable: typeof import('./components/check/PendingTable.vue')['default']
     PlaceholderStep: typeof import('./components/steps/PlaceholderStep.vue')['default']
     Popover: typeof import('primevue/popover')['default']

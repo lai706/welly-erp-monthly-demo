@@ -6,6 +6,7 @@ import { computed, markRaw, reactive } from 'vue'
 import { computeMonthlyReport, defaultBaseDate } from '@/calc'
 import { addDays } from '@/calc/dates'
 import { cleanRecords, type CleanResult } from '@/clean'
+import { assignCodes, buildPackage } from '@/package'
 import { checkFiles, readCsv, type Encoding, type UploadError } from '@/upload'
 import { canGoTo } from './wizard'
 
@@ -34,6 +35,8 @@ interface State {
   baseDate: string | null
   /** 從報表跳到檢查資料時要標示的待處理列號（spec/05 RPT-13） */
   pendingFocus: number | null
+  /** 交接包金額精確到元（spec/06），預設取到萬元 */
+  exactAmounts: boolean
 }
 
 /** 只接受存在的日期；`<input type="date">` 清空時為空字串 */
@@ -53,6 +56,7 @@ const initial = (): State => ({
   replaceFile: null,
   baseDate: null,
   pendingFocus: null,
+  exactAmounts: false,
 })
 
 export function createWorkspace() {
@@ -61,6 +65,18 @@ export function createWorkspace() {
   /** 月結報表；第 3 步與交接包共用，基準日改變時整份重算 */
   const report = computed(() =>
     state.clean && state.baseDate ? computeMonthlyReport(state.clean, state.baseDate) : null,
+  )
+
+  /** 假名代號：只隨換檔重算，改基準日或金額模式都不重新編號（spec/06 PKG-11） */
+  const codes = computed(() => (state.clean ? assignCodes(state.clean.rows) : null))
+  /** AI 交接包全文；畫面、複製、下載共用同一份字串。報表沒有任何月份時為 null */
+  const packageText = computed(() =>
+    report.value && codes.value && state.clean
+      ? buildPackage(report.value, codes.value, {
+          exact: state.exactAmounts,
+          pendingCount: state.clean.pending.length,
+        })
+      : null,
   )
 
   function clear() {
@@ -93,6 +109,7 @@ export function createWorkspace() {
       state.clean = markRaw(cleanRecords(result.records))
       state.baseDate = defaultBaseDate(state.clean.rows)
       state.pendingFocus = null
+      state.exactAmounts = false
       state.uploadError = null
       state.loadId += 1
       state.step = 1
@@ -141,6 +158,10 @@ export function createWorkspace() {
     if (state.clean) state.baseDate = defaultBaseDate(state.clean.rows)
   }
 
+  function setExactAmounts(value: boolean) {
+    state.exactAmounts = value
+  }
+
   /** 從逾期帳款表跳到第 2 步的待處理清單並標示該列 */
   function showPending(rowNo: number) {
     state.pendingFocus = rowNo
@@ -152,11 +173,14 @@ export function createWorkspace() {
     state: state as Readonly<State>,
     hasData,
     report,
+    codes,
+    packageText,
     selectFiles,
     confirmReplace,
     cancelReplace,
     setBaseDate,
     resetBaseDate,
+    setExactAmounts,
     showPending,
     goTo,
     resume,

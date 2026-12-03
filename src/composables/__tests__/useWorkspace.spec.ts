@@ -183,4 +183,33 @@ describe('工作區狀態', () => {
     await ws.confirmReplace()
     expect(ws.state.baseDate).toBe('2026-12-31')
   })
+
+  it('[PKG-11] 修改基準日不重新編號，交接包跟著基準日重新產生', async () => {
+    const ws = await loaded('variant/calc-check.csv')
+    const codes = ws.codes.value
+    expect(codes?.list.map((c) => c.code)).toEqual(['K01', 'K02', 'K03'])
+    const before = ws.packageText.value
+    ws.setBaseDate('2026-10-31')
+    expect(ws.codes.value).toBe(codes)
+    expect(ws.packageText.value).not.toBe(before)
+    expect(ws.packageText.value).toContain('基準日 2026/10/31')
+  })
+
+  it('[PKG-07] 切換金額精確到元後交接包重新產生；換檔後回到預設', async () => {
+    const ws = await loaded('variant/calc-check.csv')
+    expect(ws.packageText.value).toContain('【金額】取到萬元')
+    ws.setExactAmounts(true)
+    expect(ws.packageText.value).toContain('合計 2,800 元')
+    ws.goTo(0)
+    await ws.selectFiles([sampleFile('main/erp-orders.csv')])
+    await ws.confirmReplace()
+    expect(ws.state.exactAmounts).toBe(false)
+    expect(ws.codes.value?.list).toHaveLength(35)
+  })
+
+  it('基準日之前沒有資料時沒有交接包', async () => {
+    const ws = await loaded('variant/calc-check.csv')
+    ws.setBaseDate('2026-08-31')
+    expect(ws.packageText.value).toBeNull()
+  })
 })
