@@ -408,9 +408,9 @@ describe('variant 與 errors', () => {
     expect(rows.length - 1).toBeLessThanOrEqual(19)
   })
 
-  it('errors/：10 份，empty.csv 為 0 bytes，其餘每份 3～5 筆', () => {
+  it('errors/：11 份，empty.csv 為 0 bytes，其餘每份 3～5 筆', () => {
     const errorFiles = files.filter((f) => f.path.startsWith('errors/'))
-    expect(errorFiles).toHaveLength(10)
+    expect(errorFiles).toHaveLength(11)
     expect(fileOf('errors/empty.csv')).toHaveLength(0)
     expect(parse(decode(fileOf('errors/header-only.csv')))).toEqual([[...HEADER]])
     const outOfRange = errorFiles

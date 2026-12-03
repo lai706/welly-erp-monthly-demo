@@ -78,6 +78,13 @@ export function buildErrors(): { name: string; bytes: Uint8Array }[] {
   const taxIdFormat = baseRows()
   taxIdFormat[0]![COL.統一編號] = '2468135'
   taxIdFormat[1]![COL.統一編號] = 'A2468135'
+
+  // 第 2 列併入 ER0001，單據日期、收款日期相同，只有到期日不同（CALC-26）
+  const orderDatesMismatch = baseRows()
+  orderDatesMismatch[1]![COL.單據日期] = orderDatesMismatch[0]![COL.單據日期]!
+  orderDatesMismatch[1]![COL.訂單單號] = 'ER0001'
+  orderDatesMismatch[1]![COL.帳款到期日] = '2026/10/31'
+  orderDatesMismatch[1]![COL.收款日期] = orderDatesMismatch[0]![COL.收款日期]!
   const files: [string, string][] = [
     ['empty.csv', ''],
     ['header-only.csv', toCsv([])],
@@ -97,6 +104,7 @@ export function buildErrors(): { name: string; bytes: Uint8Array }[] {
     ['date-invalid.csv', toCsv(withChange(1, COL.單據日期, '2026/02/30'))],
     ['payment-date-invalid.csv', toCsv(withChange(0, COL.收款日期, '2026/13/05'))],
     ['number-invalid.csv', toCsv(withChange(1, COL.數量, '10箱'))],
+    ['order-dates-mismatch.csv', toCsv(orderDatesMismatch)],
     [
       'price-blank-qty-zero.csv',
       toCsv(

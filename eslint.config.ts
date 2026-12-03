@@ -31,6 +31,26 @@ export default defineConfigWithVueTs(
   },
 
   {
+    // 計算邏輯不得使用系統日期，一律以基準日為準（CLAUDE.md、spec/04 CALC-28）
+    name: 'app/no-system-date',
+    files: ['src/calc/**/*.ts'],
+    ignores: ['src/calc/**/__tests__/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+          message: '計算邏輯不得使用系統日期，請以基準日計算。',
+        },
+      ],
+      'no-restricted-properties': [
+        'error',
+        { object: 'Date', property: 'now', message: '計算邏輯不得使用系統日期，請以基準日計算。' },
+      ],
+    },
+  },
+
+  {
     ...pluginPlaywright.configs['flat/recommended'],
     files: ['e2e/**/*.{test,spec}.{js,ts,jsx,tsx}'],
   },
