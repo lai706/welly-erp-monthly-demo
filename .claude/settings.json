@@ -11,8 +11,7 @@
       "Bash(npm publish:*)",
       "Bash(wrangler:*)",
       "Bash(npx wrangler:*)",
-      "Edit(/docs/project-brief.md)",
-      "Write(/docs/project-brief.md)"
+      "Edit(/docs/project-brief.md)"
     ],
     "ask": [
       "Bash(git commit:*)",
