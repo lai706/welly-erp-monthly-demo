@@ -14,8 +14,8 @@ data/
 │   ├── data-handling.md   每欄的處理方式、理由、殘餘風險（brief §5 指定）
 │   ├── mock-data.md       產生規則、埋入的髒資料與業務異常（brief §7 指定，即驗收答案）
 │   └── samples.md         每份示範檔的用途、內容與上傳後預期結果
-├── scripts/          mock 資料產生器（tsx 執行、固定亂數種子）— 尚未建立
-└── samples/          產生器的輸出，commit 進 repo — 尚未建立
+├── scripts/          mock 資料產生器（tsx 執行、固定亂數種子）
+└── samples/          產生器的輸出，commit 進 repo
     ├── main/         主要 demo 檔（2026/08～2026/11）＋ manifest.json
     ├── variant/      欄位相同、內容不同的檔案
     └── errors/       錯誤示範檔（每份只放一種錯），也是測試讀取的檔案
@@ -29,4 +29,9 @@ data/
 
 ## 重新產生
 
-尚未建立，產生器完成後補上指令。
+```sh
+npm run gen:data
+```
+
+- 固定亂數種子，重跑結果完全一致；`data/scripts/__tests__/` 會比對已 commit 的檔案，改了產生器卻忘了重跑時測試會失敗。
+- `.gitattributes` 對 `data/samples/**` 設定 `-text`，保留 CRLF、BOM 與 Big5 的原始位元組。
