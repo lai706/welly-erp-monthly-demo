@@ -4,20 +4,22 @@
 
 ## 目前狀態
 
-- 專案架構與文件流程已定版：建立了 CLAUDE.md、`.claude/settings.json`、`docs/spec/`、`docs/deployment.md`，以及 `data/` 資料夾的骨架。
-- 程式仍是 create-vue 骨架加上 PrimeVue，尚未開始實作功能。
+- 資料設計已定案（與使用者逐步討論）：`data/docs/mock-data.md`（產生規則、情境 S1～S3、髒資料 D1～D10）、`erp-format.md`（清洗規則）、`samples.md`（示範檔清單）。
+- 程式仍是 create-vue 骨架加上 PrimeVue，尚未開始實作功能；產生器尚未撰寫。
 
 ## 下一步
 
-- 逐章討論 `docs/spec/`，確定需要的章節後再建立章節檔。
-- 或先做 mock 資料產生器（backlog「高」第一項）。
+- 撰寫 mock 資料產生器的實作計畫，再依計畫實作（backlog「高」第一項）。
 
 ## 注意事項
 
+- 資料文件保持中性：只記錄資料本身埋了什麼，不寫 UI 呈現或交接包的假設。
+- 待處理的列整列不計入任何計算；統編以字串完全相同判定同一法人，不補 0。
+- `data-handling.md` 的欄位處理方式留到討論 `spec/06` 時再定。
+- 列欄位數不是 20 的處理方式留到 `spec/02`。
 - 示範檔固定涵蓋 2026/08～2026/11；計算邏輯不得使用系統日期。
-- 網站的 CSP 為 `connect-src 'none'`，網站程式不可用 fetch 讀取任何檔案，包括自己網站上的檔案；範例檔下載用 `?url` import 加上 `<a download>`。
-- 測試讀取的錯誤檔就是 demo 用的錯誤檔，放在 `data/samples/errors/`；極小的測試案例直接寫成測試裡的字串。
+- 網站的 CSP 為 `connect-src 'none'`；範例檔下載用 `?url` import 加上 `<a download>`。
 
 ## 待使用者決定
 
-- （無）
+- 審閱 `data/docs/` 三份文件後，同意進入產生器的實作計畫。

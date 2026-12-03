@@ -6,9 +6,9 @@
 
 ## 高（demo 必要）
 
-- [ ] Mock 資料產生器與示範檔 — `data/scripts/`、`data/samples/`。主檔涵蓋 2026/08～2026/11；另需「欄位相同、內容不同」的變體檔，以及各種錯誤示範檔，其中包含「12 月未結完（12/1～12/6）」的情境（brief §7、§6）
-- [ ] 欄位處理方式與殘餘風險文件 — `data/docs/data-handling.md`（brief §5）
-- [ ] 埋入的髒資料與業務異常清單（驗收答案）— `data/docs/mock-data.md`（brief §7）
+- [ ] Mock 資料產生器與示範檔 — `data/scripts/`、`data/samples/`。內容已定案，見 `data/docs/mock-data.md`、`samples.md`；完成後補上 manifest 位置與 `data/README.md` 重新產生指令（brief §7、§6）
+- [ ] 欄位處理方式與殘餘風險文件 — `data/docs/data-handling.md`，與 `spec/06` 一起討論；殘餘風險已記錄部分（brief §5）
+- [ ] 與使用者以手算檔核對計算口徑 — 以 `data/samples/variant/calc-check.csv` 逐項核對收入、成本、毛利率、逾期天數、低於成本，結果寫入 `data/docs/samples.md`；與討論 `spec/04` 一起進行（brief §4）
 - [ ] 基準日提示 — 預設基準日可能晚於實際資料（例如只有 12/1～12/6 的資料，預設基準日為 12/31），會把尚未到期的帳款算成逾期。需在畫面上顯示資料區間與基準日，並提示使用者可修改。觸發條件與文字留到討論 `spec/04` 時再定（brief §4）
 - [ ] 只有單一月份時提示「無法比較趨勢」，不報錯（brief §5 逐月毛利率）
 - [ ] 範例檔下載 modal — 介面提供一個小 modal，可隨時下載 `data/samples/` 的示範檔（以 `?url` import 加上 `<a download>`，不受 CSP `connect-src 'none'` 限制）。公開網址的使用者沒有 ERP 檔也能跑完流程（brief §6）
