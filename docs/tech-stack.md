@@ -13,6 +13,7 @@
 | 執行環境      | Node 26.14.0（`.nvmrc`）             |                                               |
 | UI 框架       | PrimeVue 4.5.5（Aura 主題）          | 不使用 5.x（已改為商業授權）；主色 `#feda5b`  |
 | 欄位驗證      | Zod 4                                | 逐列 `safeParse`，失敗列進待處理清單          |
+| Markdown 解析 | marked 18.2.1                        | 只用 `lexer()`，自行組成 Vue 元件，不產生 HTML |
 | CSV 解析      | PapaParse                            | POC 不支援 Excel 匯入                         |
 | 檔案編碼      | UTF-8（嚴格解碼），失敗時改用 Big5   | 使用瀏覽器原生 `TextDecoder`，不需套件        |
 | 日期處理      | date-fns                             | 民國年轉換需自行實作                          |
@@ -95,6 +96,15 @@
 - 繁體中文語系使用 `primelocale`（MIT）的 `zh-TW.json`。
 - 字型、圖示（PrimeIcons）打包在網站內，**不從外部 CDN 載入**，避免任何對外連線（也會被 CSP 擋下）。
 - 圖表（PrimeVue Chart，需 chart.js）**暫不安裝**，先以表格呈現逐月毛利率，做報表畫面時再評估。
+
+### 2.6.1 marked（貼回的 AI 回覆 Markdown 顯示）
+
+- 用途：AI 回覆常有標題、表格、清單，第 5 步還原結果以 Markdown 格式顯示（spec/07）。
+- 授權 MIT，**無相依套件**；18.2.1 的發布檔中沒有任何網路（`fetch`、`XMLHttpRequest`、`WebSocket`、`sendBeacon`、動態 `import()`）或儲存 API。由 npm 安裝、Vite 打包，執行時不從 CDN 載入。
+- **只用 `marked.lexer()` 取得語法樹**，由我們自己把 token 組成 Vue 元件；不使用 `marked.parse()`，也不使用 `v-html`。
+  - `html` token 一律當文字顯示；連結只顯示文字，不產生 `<a>`；圖片顯示為「［圖片：說明］」。
+- 選擇理由：內建 TypeScript 型別、GFM 表格預設支援；markdown-it 需另裝 `@types/markdown-it`。
+- 實作 spec/07 時才安裝；版本固定 18.2.1（安裝當時已發布超過兩週）。
 
 ### 2.7 Cloudflare Pages（部署）
 
