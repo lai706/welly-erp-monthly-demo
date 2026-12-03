@@ -4,17 +4,20 @@
 
 ## 目前狀態
 
-- Mock 資料產生器完成：`data/scripts/`（`npm run gen:data`），輸出 `data/samples/` 的 main（約 400 筆＋manifest）、variant 4 份、errors 10 份。
-- 測試 `data/scripts/__tests__/` 以獨立的最小解析驗證 S1～S3、D1～D10，並比對已 commit 的示範檔。
+- Mock 資料產生器完成：`data/scripts/`（`npm run gen:data`），輸出 `data/samples/` 的 main、variant 4 份、errors 10 份。
+- 計算口徑已與使用者確認：`docs/spec/04-calculation.md`（CALC-01～31，全部 `@todo`）；calc-check 預期數字寫在 `data/docs/samples.md`。
 - 網站程式仍是 create-vue 骨架加上 PrimeVue，尚未開始實作功能。
 
 ## 下一步
 
-- 從 backlog「高」挑下一項；清洗與計算之前，建議先討論 `spec/02`～`spec/04`。
+- backlog「高」的「計算模組」：依 spec/04 寫純函式與測試，以 calc-check 數字為驗收。清洗（spec/02、03）尚未寫成規格，可先討論或以 erp-format.md §3 為準。
 
 ## 注意事項
 
-- 低於成本只判定數量 > 0 的列（退貨列不判定）；spec/04 要寫成場景。
+- 毛利異常＝較前一個日曆月下降 ≥ 5 個百分點或毛利率 < 0；收入 ≤ 0 時毛利率不適用。
+- 逾期以訂單單號彙總；同單號到期日／收款日不一致 → 整單待處理（erp-format.md §3）。
+- 低於成本、逾期用原始值判定；毛利率變化與毛利異常用顯示值（小數一位）判定。顯示：金額到元、百分比小數一位、回推單價 2 位。
+- 一般帳款在到期日當天或之前收款；main 以 11/30 計逾期只有 4 張訂單（S2 9 月＋3 筆小額未收）。
 - 統編 7 碼為警告、照常計算；main 的待處理列為 4 列（D7 兩列、D8、D10）。
 - 改了產生器要重跑 `npm run gen:data`，否則測試會失敗。
 - 資料文件保持中性：只記錄資料本身埋了什麼，不寫 UI 呈現或交接包的假設。
@@ -25,4 +28,4 @@
 
 ## 待使用者決定
 
-- `calc-check.csv` 的預期數字，與討論 spec/04 時一起手算核對。
+- 無。
