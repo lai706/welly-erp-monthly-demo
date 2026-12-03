@@ -6,12 +6,12 @@
 
 - Mock 資料產生器完成：`data/scripts/`（`npm run gen:data`），輸出 `data/samples/` 的 main、variant 4 份、errors 11 份。
 - 計算模組完成：`src/calc/`（純函式，入口 `computeMonthlyReport(input, baseDate)`），CALC-01～31 全部 `@tested`。
-- 畫面規格已定：`spec/01`（水平步驟精靈 5 步、上傳頁、範例檔視窗）、`spec/03`（清洗與檢查資料）、`spec/05`（報表）、`spec/06`（交接包）、`spec/07`（還原），場景皆 `@todo`。網站仍是 create-vue 骨架加 PrimeVue。
+- 畫面規格已定：`spec/01`（步驟精靈框架）、`spec/02`（上傳與讀檔）、`spec/03`（清洗與檢查資料）、`spec/05`（報表）、`spec/06`（交接包）、`spec/07`（還原），場景皆 `@todo`。網站仍是 create-vue 骨架加 PrimeVue。
 - 可操作原型（Artifact，非 repo 檔案）：https://claude.ai/artifact/RDZfYzwCVX2mFocJpWg6gL ，畫面討論以它為準。
 
 ## 下一步
 
-- 五個步驟的畫面規格都已定。接著可討論 `spec/02`（上傳錯誤）、`spec/08`（安全）、`spec/09`（NFR），或開始實作。
+- 五個步驟的規格都已定。接著開始實作（建議從清洗模組 spec/03 起），或補 `spec/08`（安全）、`spec/09`（NFR）。
 - 實作 spec/05 前，先依「計算模組需補的輸出」擴充 `MonthlyReport`；品名需由清洗模組加入 `CleanRow`；`PendingRow.reason` 改為問題清單（spec/03）。
 
 ## 注意事項

@@ -58,4 +58,4 @@
 
 `taxid-format.csv` 只產生警告，放在這裡是因為用途相同：每份只示範一種狀況。
 
-列欄位數不是 20 的檔案，待 `spec/02` 決定處理方式後再補。
+`row-field-count.csv`（某列欄位數不是 20）與 `encoding-invalid.csv`（無法解碼）尚未產生，規格見 `docs/spec/02-upload.md`。
