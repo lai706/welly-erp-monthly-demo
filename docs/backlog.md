@@ -6,7 +6,7 @@
 
 ## 高（demo 必要）
 
-- [ ] 部署與部署後驗收 — 見 [deployment.md](./deployment.md)（brief §6）
+（目前沒有）
 
 ## 中（有了更好）
 

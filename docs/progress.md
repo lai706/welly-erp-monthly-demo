@@ -12,7 +12,8 @@
 
 ## 下一步
 
-- 部署任務進行中：DEPLOY-01～07 全部完成、deployment.md 與 tech-stack §2.7 已改寫為 Workers。剩：push 後以 `E2E_BASE_URL=<正式網址>` 對 deploy.spec 驗收（移除 router 前正式站 DEPLOY-04 失敗）；人工確認分享預覽；網址補進 README 開頭；然後刪除 backlog 的部署項目。 README 已完成（流程、本機執行、虛構資料聲明、隱私設計）；改了指令、資料夾或範例檔要同步。
+- 部署完成：正式站 `deploy.spec` DEPLOY-01～07 全數通過（2026-12-04），人工確認（無 Web Analytics、分享預覽）已完成；backlog「高」已清空。
+- 建議下一項：backlog「中」的「報表的計算過程說明」，先畫 Artifact 原型討論畫面再開工。 README 已完成（含正式網址）；改了指令、資料夾或範例檔要同步。
 
 ## 注意事項
 

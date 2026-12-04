@@ -48,7 +48,7 @@
 ## 3. 部署步驟
 
 1. 本機確認：`npm run type-check`、`npm run lint`、`npm run test:unit -- run`、`E2E_PREVIEW=1 npm run test:e2e` 全部通過。
-2. 使用者 push 到 GitHub 的 `master`。
+2. 使用者 push 到 GitHub 的 `main`。
 3. Cloudflare 自動建置並部署；在 Workers & Pages → 專案 → Deployments 查看建置 log（確認 Node 版本）。
 4. 依 §4 對公開網址驗收。
 
