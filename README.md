@@ -1,5 +1,11 @@
 # 月結報表小工具（POC）
 
+![node](https://img.shields.io/badge/node-26.14.0-green)
+![vue](https://img.shields.io/badge/vue-3.5.46-42b883)
+![vite](https://img.shields.io/badge/vite-8.4.1-646cff)
+![typescript](https://img.shields.io/badge/typescript-6.0.3-3178c6)
+![primevue](https://img.shields.io/badge/primevue-4.5.5-10b981)
+
 上傳 ERP 訂單明細 CSV，在瀏覽器內完成清洗與計算，產生月結報表，再把報表轉成「AI 交接包」交給公司核准的 AI 工具寫摘要。
 
 **所有資料都在瀏覽器裡處理，不會送到任何伺服器。**
