@@ -12,7 +12,7 @@
 
 ## 下一步
 
-- 剛完成 UI-07：計入報表 0 列時，第 3～5 步鎖住、第 2 步「下一步」停用並顯示警示。可前往的範圍由 `wizard.ts` 的 `openUntil(hasData, includedRows)` 決定，workspace 以 `openUntil` computed 提供給 `goTo`、`StepNav`、`AppFooter`。
+- 剛完成：交接包提示文字改為中性措辭（新增規則 4～6：不用程度形容詞、不推斷原因、提到未計入列；【請你寫】改為「最多三件」並要求寫出依據數字），金額預設改為精確到元（`exactAmounts` 初始與換檔都為 true）。`SAMPLE_REPLY` 同步改為中性措辭、引用精確金額。
 - 定版清理完成：移除未使用的 `date-fns`（日期為自行實作，見 tech-stack §2.5）、腳手架殘留（Cypress 設定、ESLint 註解範例）與未用的 CSS 變數；程式碼匯出逐一檢查皆有使用。`vite-plugin-vue-devtools` 只在 dev server 生效，保留。
 - 部署完成：正式站 `deploy.spec` DEPLOY-01～07 全數通過（2026-12-04）；backlog「高」已清空。
 - 建議下一項：backlog「中」的「報表的計算過程說明」，先畫 Artifact 原型討論畫面再開工。 README 已完成（含正式網址）；改了指令、資料夾或範例檔要同步。
@@ -25,7 +25,7 @@
 - 同單號到期日／收款日不一致 → 整單待處理；待處理列不計入警告、修正統計、合併；欄位數不符的列不推測任何欄位。
 - 讀檔：行號是 CSV 實際行號；Node 的 Big5 `fatal` 不擋 `0xFF`，靠 `isBig5Bytes` 先檢查。 workspace 的 `clean` 用 `markRaw`；換檔後 `loadId` 加 1，步驟元件以它當 key 重新初始化。
 - `src/{calc,clean,upload,restore}/**` 由 ESLint 禁用 `new Date()`（無參數）與 `Date.now`；改了產生器要重跑 `npm run gen:data`。 範例檔以 `?inline` 載入（CSP 擋 fetch、`?raw` 會弄壞 Big5）；`data/samples/` 增刪檔案要同步 `src/samples/catalog.ts`（有測試比對）。`selectFiles` 會切回第 1 步顯示錯誤／換檔確認。
-- 交接包：逾期只有 1 張時金額一律取到萬元；低於成本差額精確模式到元。PKG-03 以完整數字比對 main 檔每列未稅金額，改了交接包格式或資料都要重跑；提示文字的「300 字」不算資料。
+- 交接包：金額預設精確到元；逾期只有 1 張時金額一律取到萬元；提示文字不可用【】開頭（測試以【】切區塊）；低於成本差額精確模式到元。PKG-03 以完整數字比對 main 檔每列未稅金額，改了交接包格式或資料都要重跑；提示文字的「300 字」不算資料。
 - 還原：marked 只用 `lexer()`；html／未知 token 以 `raw` 當文字，連結定義（`def`）不顯示，網址不進節點樹。摘要以回覆原文計算，與複製內容一致。改了 main 資料要確認 `SAMPLE_REPLY` 仍只有 K99 不存在（有測試）。
 - CSP 不允許 eval：`src/clean/cleanRow.ts` 設 `z.config({ jitless: true })`，否則 Zod 的 `new Function` 試探會觸發 CSP 違規。PrimeVue 執行時插入 `<style>`，`style-src` 必須保留 `'unsafe-inline'`（拿掉會讓元件失去主題）。 Cloudflare 自動加 `NEL`／`Report-To`（只回報連線失敗，不含資料）；workers.dev 無法關閉，`_headers` 的 `! ` 也移不掉，列為已知限制。
 - 已移除 vue-router 與 Pinia（router 會寫 sessionStorage `vue-router:scroll`）；DEPLOY-04 會檢查四種瀏覽器儲存都是空的，加套件後要跑。PrimeVue DataTable 的 `stateKey` 不可使用（會寫 storage）。 掛載 App 的元件測試要 `enableAutoUnmount(afterEach)`，否則 Popover 等 teleport 節點在下一個測試清空 body 後會報錯。

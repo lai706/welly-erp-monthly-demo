@@ -35,7 +35,7 @@ interface State {
   baseDate: string | null
   /** 從報表跳到檢查資料時要標示的待處理列號（spec/05 RPT-13） */
   pendingFocus: number | null
-  /** 交接包金額精確到元（spec/06），預設取到萬元 */
+  /** 交接包金額精確到元（spec/06），預設開啟 */
   exactAmounts: boolean
   /** 第 5 步貼上的 AI 回覆；離開再回來仍保留，換檔或清除時清空（spec/07） */
   reply: string
@@ -58,7 +58,7 @@ const initial = (): State => ({
   replaceFile: null,
   baseDate: null,
   pendingFocus: null,
-  exactAmounts: false,
+  exactAmounts: true,
   reply: '',
 })
 
@@ -114,7 +114,7 @@ export function createWorkspace() {
       state.clean = markRaw(cleanRecords(result.records))
       state.baseDate = defaultBaseDate(state.clean.rows)
       state.pendingFocus = null
-      state.exactAmounts = false
+      state.exactAmounts = true
       state.reply = ''
       state.uploadError = null
       state.loadId += 1

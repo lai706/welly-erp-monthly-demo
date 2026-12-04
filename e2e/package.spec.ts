@@ -16,18 +16,19 @@ const packageText = (page: Page) => page.getByTestId('package-text')
 const copyButton = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText())
 
-test('[PKG-07] 切換金額精確到元後重新產生，複製按鈕重設', async ({ page }) => {
+test('[PKG-07] 金額預設精確到元，切換後重新產生，複製按鈕重設', async ({ page }) => {
   await openPackage(page)
-  await expect(packageText(page)).toContainText('【逾期帳款】共 3 張訂單，合計不到 1 萬元')
+  await expect(packageText(page)).toContainText('【逾期帳款】共 3 張訂單，合計 2,800 元')
+  await expect(page.getByText('只有一筆的金額仍取到萬元')).toBeVisible()
 
   await copyButton(page, '複製交接包').click()
   await expect(copyButton(page, '已複製')).toBeVisible()
   await expect(page.getByText('貼到公司核准的 AI 工具')).toBeVisible()
 
   await page.getByText('金額精確到元').click()
-  await expect(packageText(page)).toContainText('【逾期帳款】共 3 張訂單，合計 2,800 元')
+  await expect(packageText(page)).toContainText('【逾期帳款】共 3 張訂單，合計不到 1 萬元')
   await expect(copyButton(page, '複製交接包')).toBeVisible()
-  await expect(page.getByText('只有一筆的金額仍取到萬元')).toBeVisible()
+  await expect(page.getByText('目前金額取到萬元')).toBeVisible()
 })
 
 test('[PKG-07] 回到報表修改基準日後，交接包更新', async ({ page }) => {

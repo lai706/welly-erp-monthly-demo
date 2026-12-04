@@ -227,15 +227,16 @@ describe('工作區狀態', () => {
     expect(ws.packageText.value).toContain('基準日 2026/10/31')
   })
 
-  it('[PKG-07] 切換金額精確到元後交接包重新產生；換檔後回到預設', async () => {
+  it('[PKG-07] 金額預設精確到元，切換後交接包重新產生；換檔後回到預設', async () => {
     const ws = await loaded('variant/calc-check.csv')
-    expect(ws.packageText.value).toContain('【金額】取到萬元')
-    ws.setExactAmounts(true)
+    expect(ws.packageText.value).toContain('【金額】精確到元')
     expect(ws.packageText.value).toContain('合計 2,800 元')
+    ws.setExactAmounts(false)
+    expect(ws.packageText.value).toContain('【金額】取到萬元')
     ws.goTo(0)
     await ws.selectFiles([sampleFile('main/erp-orders.csv')])
     await ws.confirmReplace()
-    expect(ws.state.exactAmounts).toBe(false)
+    expect(ws.state.exactAmounts).toBe(true)
     expect(ws.codes.value?.list).toHaveLength(35)
   })
 
