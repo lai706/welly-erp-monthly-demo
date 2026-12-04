@@ -28,8 +28,6 @@ declare module 'vue' {
     Popover: typeof import('primevue/popover')['default']
     ReportStep: typeof import('./components/steps/ReportStep.vue')['default']
     RestoreStep: typeof import('./components/steps/RestoreStep.vue')['default']
-    RouterLink: typeof import('vue-router')['RouterLink']
-    RouterView: typeof import('vue-router')['RouterView']
     SampleDialog: typeof import('./components/SampleDialog.vue')['default']
     SelectButton: typeof import('primevue/selectbutton')['default']
     StepNav: typeof import('./components/StepNav.vue')['default']
