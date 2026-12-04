@@ -12,6 +12,7 @@
 
 ## 下一步
 
+- 剛完成 UI-07：計入報表 0 列時，第 3～5 步鎖住、第 2 步「下一步」停用並顯示警示。可前往的範圍由 `wizard.ts` 的 `openUntil(hasData, includedRows)` 決定，workspace 以 `openUntil` computed 提供給 `goTo`、`StepNav`、`AppFooter`。
 - 定版清理完成：移除未使用的 `date-fns`（日期為自行實作，見 tech-stack §2.5）、腳手架殘留（Cypress 設定、ESLint 註解範例）與未用的 CSS 變數；程式碼匯出逐一檢查皆有使用。`vite-plugin-vue-devtools` 只在 dev server 生效，保留。
 - 部署完成：正式站 `deploy.spec` DEPLOY-01～07 全數通過（2026-12-04）；backlog「高」已清空。
 - 建議下一項：backlog「中」的「報表的計算過程說明」，先畫 Artifact 原型討論畫面再開工。 README 已完成（含正式網址）；改了指令、資料夾或範例檔要同步。

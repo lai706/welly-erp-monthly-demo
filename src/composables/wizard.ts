@@ -5,22 +5,30 @@ export const STEPS = ['上傳檔案', '檢查資料', '月結報表', 'AI 交接
 
 export const LAST_STEP = STEPS.length - 1
 
-/** current：目前步驟；done：去過（顯示勾號）；open：可點但還沒去過；locked：上傳前不可點 */
+/** current：目前步驟；done：去過（顯示勾號）；open：可點但還沒去過；locked：不可點 */
 export type StepState = 'current' | 'done' | 'open' | 'locked'
 
-/** 上傳前只能停在第 1 步；上傳後每一步都可以點 */
-export function canGoTo(step: number, hasData: boolean): boolean {
-  return step >= 0 && step <= LAST_STEP && (hasData || step === 0)
+/**
+ * 最遠可以前往的步驟（UI-01、UI-07）：上傳前只有第 1 步；
+ * 計入報表 0 列時只到第 2 步，報表與交接包沒有內容；其餘每一步都可以點。
+ */
+export function openUntil(hasData: boolean, includedRows: number): number {
+  if (!hasData) return 0
+  return includedRows > 0 ? LAST_STEP : 1
+}
+
+export function canGoTo(step: number, until: number): boolean {
+  return step >= 0 && step <= until
 }
 
 export function stepState(
   step: number,
   current: number,
   maxStep: number,
-  hasData: boolean,
+  until: number,
 ): StepState {
   if (step === current) return 'current'
-  if (!canGoTo(step, hasData)) return 'locked'
+  if (!canGoTo(step, until)) return 'locked'
   return step <= maxStep ? 'done' : 'open'
 }
 

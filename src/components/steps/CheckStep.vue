@@ -46,7 +46,10 @@ const tabs = computed(() => [
       >
     </div>
 
-    <Message v-if="allGood" severity="success" :closable="false">所有資料都可以計算</Message>
+    <Message v-if="clean.rows.length === 0" severity="warn" :closable="false" data-testid="no-rows"
+      ><b>無法產生報表</b>：所有列都在待處理。請在 ERP 修正後重新匯出，再換一份檔案。</Message
+    >
+    <Message v-else-if="allGood" severity="success" :closable="false">所有資料都可以計算</Message>
 
     <div class="cards" role="tablist" aria-label="檢查結果">
       <div class="card static" data-testid="card-included">

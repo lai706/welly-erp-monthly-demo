@@ -2,13 +2,15 @@
 import { computed, ref } from 'vue'
 import { excludedNote } from '@/clean'
 import { useWorkspace } from '@/composables/useWorkspace'
-import { LAST_STEP, nextLabel } from '@/composables/wizard'
+import { LAST_STEP, canGoTo, nextLabel } from '@/composables/wizard'
 import ClearConfirm from './ClearConfirm.vue'
 
 const ws = useWorkspace()
 const confirm = ref<InstanceType<typeof ClearConfirm>>()
 
 const next = computed(() => nextLabel(ws.state.step))
+/** 計入報表 0 列時第 3 步鎖住，第 2 步的下一步停用（spec/01 UI-07） */
+const nextLocked = computed(() => !canGoTo(ws.state.step + 1, ws.openUntil.value))
 const note = computed(() =>
   ws.state.step === 1 && ws.state.clean ? excludedNote(ws.state.clean) : null,
 )
@@ -30,6 +32,8 @@ const note = computed(() =>
         :label="next"
         icon="pi pi-angle-right"
         icon-pos="right"
+        :disabled="nextLocked"
+        data-testid="footer-next"
         @click="ws.goTo(ws.state.step + 1)"
       />
       <Button

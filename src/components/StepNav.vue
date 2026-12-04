@@ -9,7 +9,7 @@ const items = computed(() =>
   STEPS.map((label, i) => ({
     label,
     index: i,
-    state: stepState(i, ws.state.step, ws.state.maxStep, ws.hasData.value),
+    state: stepState(i, ws.state.step, ws.state.maxStep, ws.openUntil.value),
   })),
 )
 </script>

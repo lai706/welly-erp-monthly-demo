@@ -11,6 +11,16 @@ function sampleFile(path: string): File {
   return new File([bytes], path.split('/').pop()!)
 }
 
+/** 每一列都欄位錯位（備註含未加引號的逗號），計入報表 0 列 */
+function allPendingFile(): File {
+  const header = readFileSync(resolve(process.cwd(), 'data/samples/main/erp-orders.csv'), 'utf8')
+    .replace(/^﻿/, '')
+    .split(/\r?\n/)[0]!
+  const row =
+    '2026/10/01,ER0001,E001,錯誤示範五金行,24681357,張示範,03-24681357,buyer@sample-e.example,桃園市範例區扳手路 8 號,業務丙,HB-M6020-ZN,六角螺栓,1000,支,0.5,0.35,500,2026/11/30,,急件,請先出貨'
+  return new File([[header, row, row].join('\n')], 'all-pending.csv')
+}
+
 function mountApp() {
   return mount(App, { global: { plugins: [PrimeVue] }, attachTo: document.body })
 }
@@ -80,6 +90,36 @@ describe('App', () => {
     expect(wrapper.find('[data-testid="current-file"]').exists()).toBe(false)
     expect(wrapper.find('footer').exists()).toBe(false)
     expect(useWorkspace().hasData.value).toBe(false)
+  })
+
+  it('[UI-07] 計入報表 0 列時鎖住第 3～5 步並說明原因', async () => {
+    const wrapper = mountApp()
+    await upload(wrapper, [allPendingFile()])
+
+    expect(wrapper.get('[data-testid="card-included"]').text()).toContain('0 列')
+    expect(wrapper.get('[data-testid="no-rows"]').text()).toBe(
+      '無法產生報表：所有列都在待處理。請在 ERP 修正後重新匯出，再換一份檔案。',
+    )
+    const steps = wrapper.findAll('nav[aria-label="步驟"] button')
+    expect(steps.map((s) => s.attributes('disabled') !== undefined)).toEqual([
+      false,
+      false,
+      true,
+      true,
+      true,
+    ])
+    const next = wrapper.get('[data-testid="footer-next"]')
+    expect(next.text()).toBe('下一步：看報表')
+    expect(next.attributes('disabled')).toBeDefined()
+    await next.trigger('click')
+    expect(useWorkspace().state.step).toBe(1)
+  })
+
+  it('[UI-07] 計入報表至少 1 列時不顯示提示，下一步可按', async () => {
+    const wrapper = mountApp()
+    await upload(wrapper, [sampleFile('main/erp-orders.csv')])
+    expect(wrapper.find('[data-testid="no-rows"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="footer-next"]').attributes('disabled')).toBeUndefined()
   })
 
   it('[UP-03] 無法讀取時停在第 1 步並顯示錯誤', async () => {

@@ -10,6 +10,16 @@ function sampleFile(path: string): File {
   return new File([bytes], path.split('/').pop()!)
 }
 
+/** 每一列都欄位錯位（備註含未加引號的逗號），計入報表 0 列 */
+function allPendingFile(): File {
+  const header = readFileSync(resolve(process.cwd(), 'data/samples/main/erp-orders.csv'), 'utf8')
+    .replace(/^﻿/, '')
+    .split(/\r?\n/)[0]!
+  const row =
+    '2026/10/01,ER0001,E001,錯誤示範五金行,24681357,張示範,03-24681357,buyer@sample-e.example,桃園市範例區扳手路 8 號,業務丙,HB-M6020-ZN,六角螺栓,1000,支,0.5,0.35,500,2026/11/30,,急件,請先出貨'
+  return new File([[header, row, row].join('\n')], 'all-pending.csv')
+}
+
 async function loaded(path = 'main/erp-orders.csv') {
   const ws = createWorkspace()
   await ws.selectFiles([sampleFile(path)])
@@ -36,6 +46,16 @@ describe('工作區狀態', () => {
     })
     expect(ws.state.clean?.pending).toHaveLength(4)
     expect(ws.state.uploadError).toBeNull()
+  })
+
+  it('[UI-07] 計入報表 0 列時不能前往第 3～5 步', async () => {
+    const ws = createWorkspace()
+    await ws.selectFiles([allPendingFile()])
+    expect(ws.state.step).toBe(1)
+    expect(ws.state.clean?.rows).toHaveLength(0)
+    expect(ws.openUntil.value).toBe(1)
+    ws.goTo(2)
+    expect(ws.state.step).toBe(1)
   })
 
   it('[UP-02] Big5 檔案記錄偵測到的編碼', async () => {

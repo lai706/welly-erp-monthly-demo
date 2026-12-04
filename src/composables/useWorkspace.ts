@@ -8,7 +8,7 @@ import { addDays } from '@/calc/dates'
 import { cleanRecords, type CleanResult } from '@/clean'
 import { assignCodes, buildPackage } from '@/package'
 import { checkFiles, readCsv, type Encoding, type UploadError } from '@/upload'
-import { canGoTo } from './wizard'
+import { canGoTo, openUntil as computeOpenUntil } from './wizard'
 
 export interface LoadedFile {
   name: string
@@ -65,6 +65,8 @@ const initial = (): State => ({
 export function createWorkspace() {
   const state = reactive<State>(initial())
   const hasData = computed(() => state.clean !== null)
+  /** 最遠可以前往的步驟；步驟條與底部列共用 */
+  const openUntil = computed(() => computeOpenUntil(hasData.value, state.clean?.rows.length ?? 0))
   /** 月結報表；第 3 步與交接包共用，基準日改變時整份重算 */
   const report = computed(() =>
     state.clean && state.baseDate ? computeMonthlyReport(state.clean, state.baseDate) : null,
@@ -87,7 +89,7 @@ export function createWorkspace() {
   }
 
   function goTo(step: number) {
-    if (!canGoTo(step, hasData.value)) return
+    if (!canGoTo(step, openUntil.value)) return
     if (step === 0 && state.step !== 0) state.resumeStep = state.step
     // 標示只在這次跳轉有效，離開檢查資料後就不再標示
     if (step !== 1) state.pendingFocus = null
@@ -185,6 +187,7 @@ export function createWorkspace() {
     /** 只讀；一律透過下方的動作修改 */
     state: state as Readonly<State>,
     hasData,
+    openUntil,
     report,
     codes,
     packageText,
