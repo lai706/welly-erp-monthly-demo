@@ -1,0 +1,9 @@
+// Cloudflare Workers Static Assets 部署設定（純靜態網站，沒有 Worker 程式）
+// 部署流程與安全標頭見 docs/deployment.md
+{
+  "name": "erp-monthly-demo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
