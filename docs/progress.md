@@ -12,8 +12,8 @@
 
 ## 下一步
 
-- 試用回饋修正：第 5 步「換一份檔案」改為開啟清除確認、清空後回第 1 步（UI-06）。
-- 部署完成：正式站 `deploy.spec` DEPLOY-01～07 全數通過（2026-12-04），人工確認（無 Web Analytics、分享預覽）已完成；backlog「高」已清空。
+- 定版清理完成：移除未使用的 `date-fns`（日期為自行實作，見 tech-stack §2.5）、腳手架殘留（Cypress 設定、ESLint 註解範例）與未用的 CSS 變數；程式碼匯出逐一檢查皆有使用。`vite-plugin-vue-devtools` 只在 dev server 生效，保留。
+- 部署完成：正式站 `deploy.spec` DEPLOY-01～07 全數通過（2026-12-04）；backlog「高」已清空。
 - 建議下一項：backlog「中」的「報表的計算過程說明」，先畫 Artifact 原型討論畫面再開工。 README 已完成（含正式網址）；改了指令、資料夾或範例檔要同步。
 
 ## 注意事項

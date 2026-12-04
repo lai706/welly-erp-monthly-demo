@@ -16,10 +16,10 @@
 | Markdown 解析 | marked 18.2.1                         | 只用 `lexer()`，自行組成 Vue 元件，不產生 HTML |
 | CSV 解析      | PapaParse                             | POC 不支援 Excel 匯入                          |
 | 檔案編碼      | UTF-8（嚴格解碼），失敗時改用 Big5    | 使用瀏覽器原生 `TextDecoder`，不需套件         |
-| 日期處理      | date-fns                              | 民國年轉換需自行實作                           |
+| 日期處理      | 自行實作（不使用套件）                | 只處理 `YYYY-MM-DD` 字串，含民國年轉換         |
 | 金額計算      | big.js                                | 避免浮點數誤差，四捨五入與 Excel 一致          |
 | 狀態管理      | Vue composables（不使用 Pinia）       | 資料只存在記憶體                               |
-| 測試          | Vitest；Playwright（e2e）             | Playwright 瀏覽器尚未下載                      |
+| 測試          | Vitest；Playwright（e2e）             | e2e 只跑 chromium                              |
 | Mock 資料產生 | Node 腳本（`tsx` 執行）+ 固定亂數種子 | 不使用 faker 中文名稱                          |
 | 程式碼品質    | ESLint + Prettier                     | 啟用 `vue/no-v-html`                           |
 | 套件管理      | npm，精確版本 + lockfile              | `.npmrc` 設定 `save-exact=true`                |
@@ -66,24 +66,12 @@
 - brief 將 Excel 列為選配，POC 只處理 CSV，demo 後若確有需要再評估。
 - 屆時一律從 SheetJS 官方 CDN 安裝 tarball，並以動態 import 延遲載入，只在使用者上傳 Excel 時才載入。
 
-### 2.5 date-fns（日期處理）
+### 2.5 日期處理（自行實作，不使用套件）
 
-- 選擇理由：`parse()` 預設就是嚴格的，不存在的日期（如 `2026/02/30`）或多餘字元都會回傳 Invalid Date。dayjs 預設會自動進位（2/30 變成 3/2），必須另外載入 `customParseFormat` 插件並每次傳 `strict: true`，漏一次就會把錯誤日期悄悄算進錯的月份，違反 brief「不得靜默處理」的要求。
-- TypeScript 原生支援、純函式、tree-shakable，方便寫測試。
-- 預計使用的函式：
-
-  | 用途               | 函式                                           |
-  | ------------------ | ---------------------------------------------- |
-  | 解析並驗證日期     | `parse` + `isValid`                            |
-  | 結帳基準日（月底） | `endOfMonth`                                   |
-  | 逾期天數           | `differenceInCalendarDays`（只看日期不看時分） |
-  | 月份分組 key       | `format(d, 'yyyy-MM')`                         |
-
-- **民國年 date-fns 不支援，需自行實作**：拆出年份加 1911，組成西元字串後再走同一條 `parse` 流程。
-- `parse` 的參考日期參數一律傳固定值。
-- 日期一律以本地時間處理，不轉 UTC。
-- 測試案例至少包含：`2026/07/03`、`115/07/03`、`99/1/5`、`115/02/30`（應判為無效）、空白、全形數字日期。
-- 日期解析邏輯集中在單一工具模組，不在各處直接呼叫 `parse`。
+- 原先選用 date-fns，實作後只需要少量運算，改為自行實作並移除套件，減少相依。
+- 不使用 dayjs：預設會自動進位（2/30 變成 3/2），漏傳 `strict: true` 就會把錯誤日期悄悄算進錯的月份，違反 brief「不得靜默處理」的要求。
+- 解析與驗證集中在 `src/clean/normalize.ts` 的 `normalizeDate`：以正規表示式拆出年月日，2～3 位數年份視為民國年（加 1911），自行檢查月份天數與閏年，不存在的日期回報「日期不存在」，不進位。
+- 日期運算集中在 `src/calc/dates.ts`（`endOfMonth`、`diffDays`、`addDays` 等）：一律使用 `YYYY-MM-DD` 字串，以 UTC 運算避免時區與日光節約影響，不使用系統日期。
 
 ### 2.6 PrimeVue（UI 框架）
 
