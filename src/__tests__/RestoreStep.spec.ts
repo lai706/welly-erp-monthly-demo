@@ -3,9 +3,9 @@
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '../App.vue'
 import { useWorkspace } from '@/composables/useWorkspace'
 
@@ -25,6 +25,9 @@ async function paste(wrapper: Awaited<ReturnType<typeof openRestore>>, text: str
 
 const output = (wrapper: Awaited<ReturnType<typeof openRestore>>) =>
   wrapper.get('[data-testid="restore-output"]')
+
+// 先卸載再清空 body，避免 teleport 的節點在下一個測試重新渲染時找不到父節點
+enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   useWorkspace().clear()

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '../App.vue'
 import { useWorkspace } from '@/composables/useWorkspace'
 
@@ -21,6 +21,9 @@ async function upload(wrapper: ReturnType<typeof mountApp>, files: File[]) {
   await input.trigger('change')
   await flushPromises()
 }
+
+// 先卸載再清空 body，避免 Popover 等 teleport 的節點在下一個測試重新渲染時找不到父節點
+enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   useWorkspace().clear()
@@ -55,6 +58,28 @@ describe('App', () => {
     expect(wrapper.get('[data-testid="card-warning"]').text()).toContain('1 家')
     expect(wrapper.get('[data-testid="footer-note"]').text()).toBe('待處理的 4 列不計入報表')
     expect(wrapper.find('nav[aria-label="步驟"] .pi-check').exists()).toBe(true)
+  })
+
+  it('[UI-06] 第 5 步「換一份檔案」確認後清空資料回到第 1 步', async () => {
+    const wrapper = mountApp()
+    await upload(wrapper, [sampleFile('main/erp-orders.csv')])
+    useWorkspace().goTo(4)
+    await flushPromises()
+
+    const buttons = wrapper.get('footer').findAll('button')
+    expect(buttons[buttons.length - 1]!.text()).toBe('換一份檔案')
+    await buttons[buttons.length - 1]!.trigger('click')
+    await flushPromises()
+    const dialog = document.querySelector('[role="dialog"][aria-label="清除資料"]')
+    expect(dialog?.textContent).toContain('清除這份檔案的所有資料，回到第一步？')
+    const ok = [...dialog!.querySelectorAll('button')].find((b) => b.textContent?.includes('清除'))
+    ok!.click()
+    await flushPromises()
+
+    expect(wrapper.find('h1').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="current-file"]').exists()).toBe(false)
+    expect(wrapper.find('footer').exists()).toBe(false)
+    expect(useWorkspace().hasData.value).toBe(false)
   })
 
   it('[UP-03] 無法讀取時停在第 1 步並顯示錯誤', async () => {

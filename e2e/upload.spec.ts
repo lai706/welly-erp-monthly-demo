@@ -128,3 +128,18 @@ test.describe('上傳與讀檔（spec/02）', () => {
     await expect(page.getByTestId('file-info')).toContainText('erp-orders-b.csv')
   })
 })
+
+test('[UI-06] 第 5 步「換一份檔案」確認後清空資料回到第 1 步',async ({ page }) => {
+  await upload(page, sample('main/erp-orders.csv'))
+  await expectCheckStep(page)
+  await stepButton(page, '貼回還原').click()
+  await page.getByLabel('AI 的回覆').fill('K01 需要追蹤')
+  await page.getByRole('button', { name: '換一份檔案' }).click()
+  const dialog = page.getByRole('dialog', { name: '清除資料' })
+  await expect(dialog).toContainText('清除這份檔案的所有資料，回到第一步？')
+  await dialog.getByRole('button', { name: '清除' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByTestId('current-file')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '清除資料' })).toHaveCount(0)
+  await expect(stepButton(page, '貼回還原')).toBeDisabled()
+})

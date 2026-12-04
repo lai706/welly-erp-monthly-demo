@@ -2,16 +2,12 @@
 import { ref } from 'vue'
 import { useSampleDialog } from '@/composables/useSampleDialog'
 import { useWorkspace } from '@/composables/useWorkspace'
+import ClearConfirm from './ClearConfirm.vue'
 import StepNav from './StepNav.vue'
 
 const ws = useWorkspace()
 const samples = useSampleDialog()
-const confirm = ref<{ toggle: (e: Event) => void; hide: () => void }>()
-
-function doClear() {
-  confirm.value?.hide()
-  ws.clear()
-}
+const confirm = ref<InstanceType<typeof ClearConfirm>>()
 </script>
 
 <template>
@@ -37,21 +33,7 @@ function doClear() {
           text
           @click="confirm?.toggle($event)"
         />
-        <Popover ref="confirm">
-          <div class="confirm" role="dialog" aria-label="清除資料">
-            <p>清除這份檔案的所有資料，回到第一步？</p>
-            <div class="actions">
-              <Button
-                label="取消"
-                severity="secondary"
-                outlined
-                size="small"
-                @click="confirm?.hide()"
-              />
-              <Button label="清除" severity="danger" size="small" @click="doClear" />
-            </div>
-          </div>
-        </Popover>
+        <ClearConfirm ref="confirm" />
       </div>
       <StepNav />
     </div>
@@ -91,15 +73,5 @@ function doClear() {
 }
 .logo .pi {
   font-size: 0.75rem;
-}
-.confirm {
-  display: grid;
-  gap: 12px;
-  width: 240px;
-}
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
 }
 </style>

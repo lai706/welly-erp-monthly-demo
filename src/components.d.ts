@@ -16,6 +16,7 @@ declare module 'vue' {
     BelowCostTable: typeof import('./components/report/BelowCostTable.vue')['default']
     Button: typeof import('primevue/button')['default']
     CheckStep: typeof import('./components/steps/CheckStep.vue')['default']
+    ClearConfirm: typeof import('./components/ClearConfirm.vue')['default']
     Column: typeof import('primevue/column')['default']
     DataTable: typeof import('primevue/datatable')['default']
     Dialog: typeof import('primevue/dialog')['default']

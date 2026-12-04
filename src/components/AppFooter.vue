@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { excludedNote } from '@/clean'
 import { useWorkspace } from '@/composables/useWorkspace'
 import { LAST_STEP, nextLabel } from '@/composables/wizard'
+import ClearConfirm from './ClearConfirm.vue'
 
 const ws = useWorkspace()
+const confirm = ref<InstanceType<typeof ClearConfirm>>()
 
 const next = computed(() => nextLabel(ws.state.step))
 const note = computed(() =>
@@ -36,8 +38,9 @@ const note = computed(() =>
         icon="pi pi-refresh"
         severity="secondary"
         outlined
-        @click="ws.goTo(0)"
+        @click="confirm?.toggle($event)"
       />
+      <ClearConfirm ref="confirm" />
     </div>
   </footer>
 </template>
