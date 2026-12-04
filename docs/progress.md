@@ -7,12 +7,12 @@
 - 純函式模組：`src/upload/`（讀檔）→ `src/clean/`（清洗，`cleanRecords`）→ `src/calc/`（計算，`computeMonthlyReport(input, baseDate)`；報表顯示文字與排序在 `reportView.ts`）→ `src/package/`（假名代號 `assignCodes`、交接包 `buildPackage`）→ `src/restore/`（代號辨識 `splitCodes`／`restoreText`／`summarize`、Markdown 白名單節點樹 `toNodes`、範例回覆 `SAMPLE_REPLY`）。範例檔：`src/samples/`（清單 `SAMPLE_GROUPS`、`loadSample(path)` 回傳 File）。
 - 畫面：第 1～5 步與範例檔視窗全部完成；UI、UP、CLEAN、CALC、RPT、PKG、RESTORE 全部 `@tested`（Vitest＋Playwright e2e）。
 - 狀態集中在 `src/composables/useWorkspace.ts`（模組層級單例；`createWorkspace()` 供測試）：`baseDate`、`report`、`codes`（假名對照，只隨換檔重算）、`packageText`、`exactAmounts`、`pendingFocus`、`reply`（貼上的回覆，換檔清空）。 元件：`App.vue` → `AppHeader`、`AppFooter`、`SampleDialog`（開關在 `useSampleDialog`，屬畫面狀態）、`steps/*`（`RestoreStep.vue` 為第 5 步）、`check/*`、`report/*`、`restore/MdNodes.ts`（render function，只輸出白名單元素）。
-- e2e：`e2e/upload|check|report|package|restore|samples|deploy.spec.ts`，共用 `e2e/helpers.ts`；只跑 chromium、1366×768、headless；package／restore／deploy 以 `permissions` 開剪貼簿權限。`E2E_PREVIEW=1` 先建置再對 `vite preview` 跑（套用安全標頭，含 deploy.spec）；預設對 dev server 跑、排除 deploy.spec。 部署：Cloudflare **Workers** Static Assets（不是 Pages），`wrangler.jsonc`，GitHub 連動自動部署，網址 https://erp-monthly-demo.unalai0706.workers.dev 。安全標頭在 `public/_headers`，`vite.config.ts` 的 `preview.headers` 讀同一份。
+- e2e：`e2e/upload|check|report|package|restore|samples|deploy.spec.ts`，共用 `e2e/helpers.ts`；只跑 chromium、1366×768、headless；package／restore／deploy 以 `permissions` 開剪貼簿權限。`E2E_PREVIEW=1` 先建置再對 `vite preview` 跑（套用安全標頭，含 deploy.spec）；預設對 dev server 跑、排除 deploy.spec。 部署：Cloudflare **Workers** Static Assets（不是 Pages），`wrangler.jsonc`，GitHub 連動自動部署，網址 https://erp-monthly-demo.unalai0706.workers.dev 。安全標頭在 `public/_headers`，`vite.config.ts` 的 `preview.headers` 讀同一份。 圖示與分享卡：`public/favicon.svg` 為來源，`npm run gen:brand`（`scripts/brand/`，Playwright 截圖）產生 ico／apple-touch-icon／og-image；`index.html` 有 OG 設定與 `noindex`，og:image／og:url 寫死正式網址。
 - 可操作原型（Artifact，非 repo 檔案）：https://claude.ai/artifact/RDZfYzwCVX2mFocJpWg6gL ，畫面討論以它為準。
 
 ## 下一步
 
-- 部署任務進行中：第 1 步（`_headers`＋DEPLOY-02）完成。剩：DEPLOY-01、03～06 e2e；改寫 docs/deployment.md 與 tech-stack §2.7（Pages → Workers，含 NEL 已知限制）；push 後對正式網址驗收；網址補進 README 開頭。 README 已完成（流程、本機執行、虛構資料聲明、隱私設計）；改了指令、資料夾或範例檔要同步。
+- 部署任務進行中：`_headers`＋DEPLOY-02、圖示與分享卡＋DEPLOY-07 完成。剩：DEPLOY-01、03～06 e2e；改寫 docs/deployment.md 與 tech-stack §2.7（Pages → Workers，含 NEL 已知限制）；push 後對正式網址驗收；網址補進 README 開頭。 README 已完成（流程、本機執行、虛構資料聲明、隱私設計）；改了指令、資料夾或範例檔要同步。
 
 ## 注意事項
 

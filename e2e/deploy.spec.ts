@@ -51,3 +51,25 @@ test('[DEPLOY-02] 回應帶有安全標頭，走完流程沒有任何 CSP 違規
   await runFullFlow(page)
   expect(await violations()).toEqual([])
 })
+
+test('[DEPLOY-07] 分享預覽與圖示設定齊全，圖片都能取得', async ({ page, request }) => {
+  await page.goto('/')
+  const meta = (selector: string) => page.locator(selector).getAttribute('content')
+  expect(await meta('meta[name="robots"]')).toBe('noindex')
+  expect(await meta('meta[property="og:title"]')).toBe('月結報表小工具')
+  expect(await meta('meta[property="og:description"]')).toBeTruthy()
+  expect(await meta('meta[name="twitter:card"]')).toBe('summary_large_image')
+
+  // 平台的抓取程式只認完整網址
+  const ogImage = new URL((await meta('meta[property="og:image"]'))!)
+  expect(ogImage.protocol).toBe('https:')
+
+  const icons = await page
+    .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+    .evaluateAll((links) => links.map((l) => l.getAttribute('href')!))
+  for (const path of [...icons, ogImage.pathname]) {
+    const res = await request.get(path)
+    expect(res.status(), path).toBe(200)
+    expect(res.headers()['content-type'], path).toMatch(/^image\//)
+  }
+})

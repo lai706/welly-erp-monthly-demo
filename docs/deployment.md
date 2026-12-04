@@ -29,9 +29,24 @@
   那麼 每個步驟都能完成，且不需要登入或輸入金鑰
 ```
 
+```gherkin
+@DEPLOY-02 @tested
+場景: 回應帶有安全標頭，走完流程沒有任何 CSP 違規
+  假設 以 vite preview（套用 public/_headers）或公開網址開啟網站
+  那麼 回應帶有 CSP（connect-src 'none'）、Referrer-Policy、X-Content-Type-Options、Permissions-Policy
+  當 從範例檔走完第 1～5 步（含複製、下載交接包、貼上範例回覆）
+  那麼 頁面沒有觸發任何 securitypolicyviolation
+
+@DEPLOY-07 @tested
+場景: 分享預覽與圖示設定齊全
+  假設 開啟網站首頁
+  那麼 頁面設定 noindex，並有 og:title、og:description、twitter:card
+  而且 og:image 是 https 完整網址
+  而且 每個圖示與 og:image 的路徑都回應 200 與圖片格式
+```
+
 待補場景：
 
-- CSP 生效
 - 整個流程沒有任何對外請求
 - 兩個分頁的資料互不相通
 - 1366×768 解析度下版面可用

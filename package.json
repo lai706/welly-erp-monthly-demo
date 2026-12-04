@@ -15,7 +15,8 @@
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
     "format": "prettier --write --experimental-cli src/",
-    "gen:data": "tsx data/scripts/generate.ts"
+    "gen:data": "tsx data/scripts/generate.ts",
+    "gen:brand": "tsx scripts/brand/generate.ts"
   },
   "dependencies": {
     "@primeuix/themes": "2.0.3",

@@ -72,6 +72,8 @@ npm run lint                             # ESLint + oxlint
 npm run test:unit -- run                 # 單元測試（Vitest）
 npx playwright install chromium          # 第一次跑 e2e 前安裝瀏覽器
 npm run test:e2e                         # e2e（Playwright）
+E2E_PREVIEW=1 npm run test:e2e           # 建置後以正式環境的安全標頭跑 e2e（含部署驗收）
+npm run gen:brand                        # 由 public/favicon.svg 重新產生圖示與分享卡圖片
 ```
 
 技術組合：Vue 3 + Vite + TypeScript、PrimeVue、PapaParse、big.js（金額計算）、Zod（欄位驗證）、marked（只用來解析 Markdown，不產生 HTML）。

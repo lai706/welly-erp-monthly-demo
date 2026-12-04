@@ -1,0 +1,171 @@
+<!doctype html>
+<!-- 分享卡模板：scripts/brand/generate.ts 以 Playwright 截圖成 public/og-image.png（1200×630）。
+     標誌處的佔位符會換成 public/favicon.svg。只放虛構、示意內容，不放任何數字或公司名稱。 -->
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        margin: 0;
+      }
+      .card {
+        width: 1200px;
+        height: 630px;
+        display: flex;
+        background: #f8fafc;
+        color: #1e293b;
+        font-family: 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', sans-serif;
+        overflow: hidden;
+      }
+      .text {
+        flex: 1 1 760px;
+        box-sizing: border-box;
+        padding: 72px 48px 72px 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 28px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      .brand svg {
+        width: 88px;
+        height: 88px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 68px;
+        font-weight: 700;
+        letter-spacing: 2px;
+      }
+      p {
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.5;
+        color: #475569;
+      }
+      .chips {
+        display: flex;
+        gap: 12px;
+      }
+      .chip {
+        font-size: 22px;
+        font-weight: 700;
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 2px solid #e2e8f0;
+      }
+      .chip.main {
+        color: #3b3000;
+        background: #feda5b;
+        border-color: #feda5b;
+      }
+      .side {
+        flex: 0 0 440px;
+        box-sizing: border-box;
+        background: #feda5b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 48px;
+      }
+      .report {
+        width: 344px;
+        box-sizing: border-box;
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 12px 40px rgb(59 48 0 / 0.18);
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+        height: 120px;
+        padding: 0 8px;
+        border-bottom: 2px solid #e2e8f0;
+      }
+      .bars div {
+        flex: 1;
+        background: #cbd5e1;
+        border-radius: 6px 6px 0 0;
+      }
+      .bars div:last-child {
+        background: #3b3000;
+      }
+      .rows {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 10px;
+        border-radius: 8px;
+      }
+      .row div {
+        height: 14px;
+        border-radius: 4px;
+        background: #e2e8f0;
+      }
+      .row .k {
+        width: 40px;
+      }
+      .row .name {
+        flex: 1;
+        background: #f1f5f9;
+      }
+      .row .amt {
+        width: 64px;
+      }
+      .row.bad {
+        background: #fdecea;
+      }
+      .row.bad .k,
+      .row.bad .amt {
+        background: #c0362c;
+      }
+      .row.bad .name {
+        background: #f8c9c4;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="text">
+        <div class="brand">{{ICON}}<h1>月結報表小工具</h1></div>
+        <p>上傳 ERP 訂單 CSV<br />自動清洗、算出月結報表、產生 AI 交接包</p>
+        <div class="chips">
+          <span class="chip main">資料不離開瀏覽器</span>
+          <span class="chip">免登入</span>
+          <span class="chip">客戶名稱假名化</span>
+        </div>
+      </div>
+      <div class="side">
+        <div class="report">
+          <div class="bars">
+            <div style="height: 45%"></div>
+            <div style="height: 62%"></div>
+            <div style="height: 80%"></div>
+            <div style="height: 100%"></div>
+          </div>
+          <div class="rows">
+            <div class="row"><div class="k"></div><div class="name"></div><div class="amt"></div></div>
+            <div class="row bad"><div class="k"></div><div class="name"></div><div class="amt"></div></div>
+            <div class="row"><div class="k"></div><div class="name"></div><div class="amt"></div></div>
+            <div class="row"><div class="k"></div><div class="name"></div><div class="amt"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
