@@ -7,12 +7,12 @@
 - 純函式模組：`src/upload/`（讀檔）→ `src/clean/`（清洗，`cleanRecords`）→ `src/calc/`（計算，`computeMonthlyReport(input, baseDate)`；報表顯示文字與排序在 `reportView.ts`）→ `src/package/`（假名代號 `assignCodes`、交接包 `buildPackage`）→ `src/restore/`（代號辨識 `splitCodes`／`restoreText`／`summarize`、Markdown 白名單節點樹 `toNodes`、範例回覆 `SAMPLE_REPLY`）。範例檔：`src/samples/`（清單 `SAMPLE_GROUPS`、`loadSample(path)` 回傳 File）。
 - 畫面：第 1～5 步與範例檔視窗全部完成；UI、UP、CLEAN、CALC、RPT、PKG、RESTORE 全部 `@tested`（Vitest＋Playwright e2e）。
 - 狀態集中在 `src/composables/useWorkspace.ts`（模組層級單例；`createWorkspace()` 供測試）：`baseDate`、`report`、`codes`（假名對照，只隨換檔重算）、`packageText`、`exactAmounts`、`pendingFocus`、`reply`（貼上的回覆，換檔清空）。 元件：`App.vue` → `AppHeader`、`AppFooter`、`SampleDialog`（開關在 `useSampleDialog`，屬畫面狀態）、`steps/*`（`RestoreStep.vue` 為第 5 步）、`check/*`、`report/*`、`restore/MdNodes.ts`（render function，只輸出白名單元素）。
-- e2e：`e2e/upload|check|report|package|restore|samples|deploy.spec.ts`，共用 `e2e/helpers.ts`；只跑 chromium、1366×768、headless；package／restore／deploy 以 `permissions` 開剪貼簿權限。`E2E_PREVIEW=1` 先建置再對 `vite preview` 跑（套用安全標頭，含 deploy.spec）；預設對 dev server 跑、排除 deploy.spec。 部署：Cloudflare **Workers** Static Assets（不是 Pages），`wrangler.jsonc`，GitHub 連動自動部署，網址 https://erp-monthly-demo.unalai0706.workers.dev 。安全標頭在 `public/_headers`，`vite.config.ts` 的 `preview.headers` 讀同一份。 圖示與分享卡：`public/favicon.svg` 為來源，`npm run gen:brand`（`scripts/brand/`，Playwright 截圖）產生 ico／apple-touch-icon／og-image；`index.html` 有 OG 設定與 `noindex`，og:image／og:url 寫死正式網址。
+- e2e：`e2e/upload|check|report|package|restore|samples|deploy.spec.ts`，共用 `e2e/helpers.ts`；只跑 chromium、1366×768、headless；package／restore／deploy 以 `permissions` 開剪貼簿權限。`E2E_PREVIEW=1` 先建置再對 `vite preview` 跑、`E2E_BASE_URL=<網址>` 對已部署網站跑（兩者都套用安全標頭、含 deploy.spec）；預設對 dev server 跑、排除 deploy.spec。 部署：Cloudflare **Workers** Static Assets（不是 Pages），`wrangler.jsonc`，GitHub 連動自動部署，網址 https://erp-monthly-demo.unalai0706.workers.dev 。安全標頭在 `public/_headers`，`vite.config.ts` 的 `preview.headers` 讀同一份。 圖示與分享卡：`public/favicon.svg` 為來源，`npm run gen:brand`（`scripts/brand/`，Playwright 截圖）產生 ico／apple-touch-icon／og-image；`index.html` 有 OG 設定與 `noindex`，og:image／og:url 寫死正式網址。
 - 可操作原型（Artifact，非 repo 檔案）：https://claude.ai/artifact/RDZfYzwCVX2mFocJpWg6gL ，畫面討論以它為準。
 
 ## 下一步
 
-- 部署任務進行中：`_headers`＋DEPLOY-02、圖示與分享卡＋DEPLOY-07 完成。剩：DEPLOY-01、03～06 e2e；改寫 docs/deployment.md 與 tech-stack §2.7（Pages → Workers，含 NEL 已知限制）；push 後對正式網址驗收；網址補進 README 開頭。 README 已完成（流程、本機執行、虛構資料聲明、隱私設計）；改了指令、資料夾或範例檔要同步。
+- 部署任務進行中：DEPLOY-01～07 全部完成、deployment.md 與 tech-stack §2.7 已改寫為 Workers。剩：push 後以 `E2E_BASE_URL=<正式網址>` 對 deploy.spec 驗收（移除 router 前正式站 DEPLOY-04 失敗）；人工確認分享預覽；網址補進 README 開頭；然後刪除 backlog 的部署項目。 README 已完成（流程、本機執行、虛構資料聲明、隱私設計）；改了指令、資料夾或範例檔要同步。
 
 ## 注意事項
 
@@ -25,6 +25,6 @@
 - 交接包：逾期只有 1 張時金額一律取到萬元；低於成本差額精確模式到元。PKG-03 以完整數字比對 main 檔每列未稅金額，改了交接包格式或資料都要重跑；提示文字的「300 字」不算資料。
 - 還原：marked 只用 `lexer()`；html／未知 token 以 `raw` 當文字，連結定義（`def`）不顯示，網址不進節點樹。摘要以回覆原文計算，與複製內容一致。改了 main 資料要確認 `SAMPLE_REPLY` 仍只有 K99 不存在（有測試）。
 - CSP 不允許 eval：`src/clean/cleanRow.ts` 設 `z.config({ jitless: true })`，否則 Zod 的 `new Function` 試探會觸發 CSP 違規。PrimeVue 執行時插入 `<style>`，`style-src` 必須保留 `'unsafe-inline'`（拿掉會讓元件失去主題）。 Cloudflare 自動加 `NEL`／`Report-To`（只回報連線失敗，不含資料）；workers.dev 無法關閉，`_headers` 的 `! ` 也移不掉，列為已知限制。
-- router／pinia 仍是骨架（dev server 有 `No match found` 警告，無害），backlog「中」的清理項目處理。
+- 已移除 vue-router 與 Pinia（router 會寫 sessionStorage `vue-router:scroll`）；DEPLOY-04 會檢查四種瀏覽器儲存都是空的，加套件後要跑。PrimeVue DataTable 的 `stateKey` 不可使用（會寫 storage）。
 
 ## 待使用者決定：無

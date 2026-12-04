@@ -23,7 +23,7 @@
 | Mock 資料產生 | Node 腳本（`tsx` 執行）+ 固定亂數種子 | 不使用 faker 中文名稱                          |
 | 程式碼品質    | ESLint + Prettier                     | 啟用 `vue/no-v-html`                           |
 | 套件管理      | npm，精確版本 + lockfile              | `.npmrc` 設定 `save-exact=true`                |
-| 部署          | Cloudflare Pages                      | 透過 `_headers` 設定 CSP，關閉 Web Analytics   |
+| 部署          | Cloudflare Workers Static Assets      | 透過 `_headers` 設定 CSP，關閉 Web Analytics   |
 
 ---
 
@@ -107,23 +107,14 @@
 - 選擇理由：內建 TypeScript 型別、GFM 表格預設支援；markdown-it 需另裝 `@types/markdown-it`。
 - 已安裝，版本固定 18.2.1（安裝時已發布超過兩週）；轉換在 `src/restore/markdown.ts`，畫面由 `src/components/restore/MdNodes.ts` 以 render function 組成。
 
-### 2.7 Cloudflare Pages（部署）
+### 2.7 Cloudflare Workers Static Assets（部署）
 
-- 選擇理由：純靜態託管，免費、可公開存取、不需登入即可使用。
+- 選擇理由：純靜態託管，免費、可公開存取、不需登入即可使用。原規劃為 Cloudflare Pages；Cloudflare 現在建議新專案改用 Workers Static Assets（新的建立流程也預設 Workers），兩者都原生支援 `_headers`。設定與步驟見 [deployment.md](./deployment.md)。
 - 注意事項：
   - **確認未啟用 Cloudflare Web Analytics**。它會自動在頁面插入追蹤程式，違反 brief「不得送往分析追蹤工具」的規定。
-  - 使用 `public/_headers` 設定安全標頭，例如：
-
-    ```
-    /*
-      Content-Security-Policy: default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
-      Referrer-Policy: no-referrer
-      X-Content-Type-Options: nosniff
-    ```
-
-    `connect-src 'none'` 讓瀏覽器擋下任何對外請求（fetch、XHR、WebSocket），即使程式出錯也不會外洩資料，也是會議上證明「資料不離開瀏覽器」的有力依據。實際設定需在建置後驗證 PrimeVue 樣式是否需要 `'unsafe-inline'`。
-
-    範例檔（`src/samples/`）因此不用 fetch：以 `import.meta.glob` 加 `?inline` 打包成各自的 JS chunk（載入屬於 `script-src`），開視窗按「使用」或「下載」時才載入，再把 base64 解回原始 bytes。不用 `?raw`，因為它會把 Big5 與無效編碼的檔案當成 UTF-8 而失真。csv 不是 Vite 預設的資產類型，`vite.config.ts` 以 `assetsInclude` 加入。
+  - 使用 `public/_headers` 設定安全標頭（實際內容與各項理由見 deployment.md §2）。`connect-src 'none'` 讓瀏覽器擋下任何對外請求（fetch、XHR、WebSocket），即使程式出錯也不會外洩資料，也是會議上證明「資料不離開瀏覽器」的有力依據。
+  - 實測結果：PrimeVue 執行時插入 `<style>`，`style-src` 必須保留 `'unsafe-inline'`；Zod 4 預設以 `new Function` 試探 eval，需設 `z.config({ jitless: true })` 才不會觸發 CSP 違規。
+  - 範例檔（`src/samples/`）因為 `connect-src 'none'` 不用 fetch：以 `import.meta.glob` 加 `?inline` 打包成各自的 JS chunk（載入屬於 `script-src`），開視窗按「使用」或「下載」時才載入，再把 base64 解回原始 bytes。不用 `?raw`，因為它會把 Big5 與無效編碼的檔案當成 UTF-8 而失真。csv 不是 Vite 預設的資產類型，`vite.config.ts` 以 `assetsInclude` 加入。
 
 ### 2.8 Windows 使用環境
 
@@ -145,7 +136,7 @@
 - **螢幕**：報表版面需在 1366×768 解析度下可用。
 - **瀏覽器**：以 Edge、Chrome 為準，不支援 IE。
 - **換行符號**：CRLF 由 PapaParse 自動判斷，無需額外處理。
-- **剪貼簿**：`navigator.clipboard` 需 HTTPS，Cloudflare Pages 已滿足；本機開發用 `localhost` 亦可。
+- **剪貼簿**：`navigator.clipboard` 需 HTTPS，Cloudflare 的 workers.dev 已滿足；本機開發用 `localhost` 亦可。
 
 ---
 
@@ -196,7 +187,7 @@
 ### 3.7 程式碼品質與供應鏈
 
 - ESLint + Prettier。
-- Node 26.14.0，以 `.nvmrc` 記錄（Cloudflare Pages 建置時亦會讀取）。
+- Node 26.14.0，以 `.nvmrc` 記錄（Cloudflare 建置另以環境變數 `NODE_VERSION` 指定同一版本）。
 - npm，提交 `package-lock.json`；`.npmrc` 設定 `save-exact=true`，新增套件一律寫入精確版本，升版需主動操作。
 - 新增套件前確認授權（例如 PrimeVue 5.x 已改為商業授權）。
 - 不引入任何分析、追蹤、錯誤回報（如 Sentry）套件。
