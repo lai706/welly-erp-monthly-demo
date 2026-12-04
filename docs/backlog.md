@@ -6,7 +6,6 @@
 
 ## 高（demo 必要）
 
-- [ ] README：本機執行方式與「虛構測試資料」聲明（brief §6、§7）
 - [ ] 部署與部署後驗收 — 見 [deployment.md](./deployment.md)（brief §6）
 
 ## 中（有了更好）

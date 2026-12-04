@@ -13,7 +13,8 @@
 
 ## 下一步
 
-- README（本機執行、虛構資料聲明）與部署（docs/deployment.md），backlog 高。
+- 部署（docs/deployment.md），backlog 高；部署後把公開網址補進 README 開頭。
+- README 已完成（流程、本機執行、虛構資料聲明、隱私設計）；改了指令、資料夾或範例檔要同步。
 
 ## 注意事項
 
