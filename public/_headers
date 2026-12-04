@@ -1,0 +1,7 @@
+# 安全標頭（Cloudflare Workers Static Assets）；各項理由見 docs/deployment.md §2
+# vite.config.ts 的 preview.headers 也讀這個檔案，本機 `npm run preview` 與正式環境一致
+/*
+  Content-Security-Policy: default-src 'self'; connect-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-write=(self)

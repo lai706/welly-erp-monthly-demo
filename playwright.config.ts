@@ -2,6 +2,13 @@ import process from 'node:process'
 import { defineConfig, devices } from '@playwright/test'
 
 /**
+ * 測試目標：
+ * - 預設：dev server（5173），開發時回饋最快
+ * - `E2E_PREVIEW=1`：先建置再跑 `vite preview`（4173），套用 public/_headers 的安全標頭，模擬正式環境
+ */
+const preview = !!process.env.E2E_PREVIEW
+
+/**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
  */
@@ -12,6 +19,8 @@ import { defineConfig, devices } from '@playwright/test'
  */
 export default defineConfig({
   testDir: './e2e',
+  // 部署驗收需要安全標頭，dev server 沒有，只對 preview 執行
+  testIgnore: preview ? [] : ['deploy.spec.ts'],
   /* Maximum time one test can run for. */
   timeout: 30 * 1000,
   expect: {
@@ -34,7 +43,7 @@ export default defineConfig({
     /* Maximum time each action such as `click()` can take. Defaults to 0 (no limit). */
     actionTimeout: 0,
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: process.env.CI ? 'http://localhost:4173' : 'http://localhost:5173',
+    baseURL: preview ? 'http://localhost:4173' : 'http://localhost:5173',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -89,13 +98,9 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    /**
-     * Use the dev server by default for faster feedback loop.
-     * Use the preview server on CI for more realistic testing.
-     * Playwright will re-use the local server if there is already a dev-server running.
-     */
-    command: process.env.CI ? 'npm run preview' : 'npm run dev',
-    port: process.env.CI ? 4173 : 5173,
-    reuseExistingServer: !process.env.CI,
+    // preview 每次重新建置，避免測到舊的 dist/
+    command: preview ? 'npm run build-only && npm run preview -- --strictPort' : 'npm run dev',
+    port: preview ? 4173 : 5173,
+    reuseExistingServer: !preview,
   },
 })

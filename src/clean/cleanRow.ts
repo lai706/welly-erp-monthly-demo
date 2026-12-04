@@ -9,6 +9,10 @@ import { COLUMNS, COLUMN_INDEX, WHOLE_ROW, type ColumnName } from './columns'
 import { normalizeDate, normalizeNumber, type DateResult, type NumberResult } from './normalize'
 import type { FixKind, ParsedRecord } from './types'
 
+// 不讓 Zod 用 `new Function` 加速驗證：正式環境的 CSP 不允許 eval，
+// Zod 的試探雖然會被 catch，仍會觸發 CSP 違規回報（docs/deployment.md §2）
+z.config({ jitless: true })
+
 export interface FixEvent {
   kind: FixKind
   before: string

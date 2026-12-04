@@ -6,15 +6,13 @@
 
 - 純函式模組：`src/upload/`（讀檔）→ `src/clean/`（清洗，`cleanRecords`）→ `src/calc/`（計算，`computeMonthlyReport(input, baseDate)`；報表顯示文字與排序在 `reportView.ts`）→ `src/package/`（假名代號 `assignCodes`、交接包 `buildPackage`）→ `src/restore/`（代號辨識 `splitCodes`／`restoreText`／`summarize`、Markdown 白名單節點樹 `toNodes`、範例回覆 `SAMPLE_REPLY`）。範例檔：`src/samples/`（清單 `SAMPLE_GROUPS`、`loadSample(path)` 回傳 File）。
 - 畫面：第 1～5 步與範例檔視窗全部完成；UI、UP、CLEAN、CALC、RPT、PKG、RESTORE 全部 `@tested`（Vitest＋Playwright e2e）。
-- 狀態集中在 `src/composables/useWorkspace.ts`（模組層級單例；`createWorkspace()` 供測試）：`baseDate`、`report`、`codes`（假名對照，只隨換檔重算）、`packageText`、`exactAmounts`、`pendingFocus`、`reply`（貼上的回覆，換檔清空）。
-- 元件：`App.vue` → `AppHeader`、`AppFooter`、`SampleDialog`（開關在 `useSampleDialog`，屬畫面狀態）、`steps/*`（`RestoreStep.vue` 為第 5 步）、`check/*`、`report/*`、`restore/MdNodes.ts`（render function，只輸出白名單元素）。
-- e2e：`e2e/upload|check|report|package|restore|samples.spec.ts`，共用 `e2e/helpers.ts`；只跑 chromium、1366×768、headless；package／restore 以 `permissions` 開剪貼簿權限。
+- 狀態集中在 `src/composables/useWorkspace.ts`（模組層級單例；`createWorkspace()` 供測試）：`baseDate`、`report`、`codes`（假名對照，只隨換檔重算）、`packageText`、`exactAmounts`、`pendingFocus`、`reply`（貼上的回覆，換檔清空）。 元件：`App.vue` → `AppHeader`、`AppFooter`、`SampleDialog`（開關在 `useSampleDialog`，屬畫面狀態）、`steps/*`（`RestoreStep.vue` 為第 5 步）、`check/*`、`report/*`、`restore/MdNodes.ts`（render function，只輸出白名單元素）。
+- e2e：`e2e/upload|check|report|package|restore|samples|deploy.spec.ts`，共用 `e2e/helpers.ts`；只跑 chromium、1366×768、headless；package／restore／deploy 以 `permissions` 開剪貼簿權限。`E2E_PREVIEW=1` 先建置再對 `vite preview` 跑（套用安全標頭，含 deploy.spec）；預設對 dev server 跑、排除 deploy.spec。 部署：Cloudflare **Workers** Static Assets（不是 Pages），`wrangler.jsonc`，GitHub 連動自動部署，網址 https://erp-monthly-demo.unalai0706.workers.dev 。安全標頭在 `public/_headers`，`vite.config.ts` 的 `preview.headers` 讀同一份。
 - 可操作原型（Artifact，非 repo 檔案）：https://claude.ai/artifact/RDZfYzwCVX2mFocJpWg6gL ，畫面討論以它為準。
 
 ## 下一步
 
-- 部署（docs/deployment.md），backlog 高；部署後把公開網址補進 README 開頭。
-- README 已完成（流程、本機執行、虛構資料聲明、隱私設計）；改了指令、資料夾或範例檔要同步。
+- 部署任務進行中：第 1 步（`_headers`＋DEPLOY-02）完成。剩：DEPLOY-01、03～06 e2e；改寫 docs/deployment.md 與 tech-stack §2.7（Pages → Workers，含 NEL 已知限制）；push 後對正式網址驗收；網址補進 README 開頭。 README 已完成（流程、本機執行、虛構資料聲明、隱私設計）；改了指令、資料夾或範例檔要同步。
 
 ## 注意事項
 
@@ -22,15 +20,11 @@
 - 毛利異常＝較前一個日曆月下降 ≥ 5 個百分點或毛利率 < 0；收入 ≤ 0 時毛利率不適用。毛利率欄排序用未四捨五入的值，「—」「不適用」恆排最後。
 - 低於成本、逾期用原始值判定；毛利率變化與毛利異常用顯示值判定。顯示一律走 `src/calc/format.ts`（交接包也是，負號為 ASCII `-`）。
 - 同單號到期日／收款日不一致 → 整單待處理；待處理列不計入警告、修正統計、合併；欄位數不符的列不推測任何欄位。
-- 讀檔：行號是 CSV 實際行號；Node 的 Big5 `fatal` 不擋 `0xFF`，靠 `isBig5Bytes` 先檢查。
-- workspace 的 `clean` 用 `markRaw`；換檔後 `loadId` 加 1，步驟元件以它當 key 重新初始化。
-- `src/{calc,clean,upload,restore}/**` 由 ESLint 禁用 `new Date()`（無參數）與 `Date.now`；改了產生器要重跑 `npm run gen:data`。
+- 讀檔：行號是 CSV 實際行號；Node 的 Big5 `fatal` 不擋 `0xFF`，靠 `isBig5Bytes` 先檢查。 workspace 的 `clean` 用 `markRaw`；換檔後 `loadId` 加 1，步驟元件以它當 key 重新初始化。
+- `src/{calc,clean,upload,restore}/**` 由 ESLint 禁用 `new Date()`（無參數）與 `Date.now`；改了產生器要重跑 `npm run gen:data`。 範例檔以 `?inline` 載入（CSP 擋 fetch、`?raw` 會弄壞 Big5）；`data/samples/` 增刪檔案要同步 `src/samples/catalog.ts`（有測試比對）。`selectFiles` 會切回第 1 步顯示錯誤／換檔確認。
 - 交接包：逾期只有 1 張時金額一律取到萬元；低於成本差額精確模式到元。PKG-03 以完整數字比對 main 檔每列未稅金額，改了交接包格式或資料都要重跑；提示文字的「300 字」不算資料。
 - 還原：marked 只用 `lexer()`；html／未知 token 以 `raw` 當文字，連結定義（`def`）不顯示，網址不進節點樹。摘要以回覆原文計算，與複製內容一致。改了 main 資料要確認 `SAMPLE_REPLY` 仍只有 K99 不存在（有測試）。
-- 範例檔以 `?inline` 載入（CSP 擋 fetch、`?raw` 會弄壞 Big5）；`data/samples/` 增刪檔案要同步 `src/samples/catalog.ts`（有測試比對）。`selectFiles` 會切回第 1 步顯示錯誤／換檔確認。
-- e2e 不要帶 `CI` 環境變數跑：`CI` 會改用 `npm run preview`（舊的 `dist/`）並重試，結果會失準。
+- CSP 不允許 eval：`src/clean/cleanRow.ts` 設 `z.config({ jitless: true })`，否則 Zod 的 `new Function` 試探會觸發 CSP 違規。PrimeVue 執行時插入 `<style>`，`style-src` 必須保留 `'unsafe-inline'`（拿掉會讓元件失去主題）。 Cloudflare 自動加 `NEL`／`Report-To`（只回報連線失敗，不含資料）；workers.dev 無法關閉，`_headers` 的 `! ` 也移不掉，列為已知限制。
 - router／pinia 仍是骨架（dev server 有 `No match found` 警告，無害），backlog「中」的清理項目處理。
 
-## 待使用者決定
-
-- 無。
+## 待使用者決定：無
