@@ -44,6 +44,38 @@ test.describe('畫面框架（spec/01）', () => {
     await expect(page.getByRole('button', { name: '清除資料' })).toHaveCount(0)
     await expect(stepButton(page, '檢查資料')).toBeDisabled()
   })
+
+  test('[UI-07] 計入報表 0 列時鎖住第 3～5 步，有計入的檔案則全部開放', async ({ page }) => {
+    // 每一列的備註都含未加引號的逗號（21 欄），全部列為待處理
+    const header = sample('main/erp-orders.csv')
+      .buffer.toString('utf8')
+      .replace(/^﻿/, '')
+      .split(/\r?\n/)[0]!
+    const row =
+      '2026/10/01,ER0001,E001,錯誤示範五金行,24681357,張示範,03-24681357,buyer@sample-e.example,桃園市範例區扳手路 8 號,業務丙,HB-M6020-ZN,六角螺栓,1000,支,0.5,0.35,500,2026/11/30,,急件,請先出貨'
+    await upload(page, textFile('all-pending.csv', [header, row, row].join('\n')))
+    await expectCheckStep(page)
+    await expect(page.getByTestId('card-included')).toContainText('0 列')
+    await expect(page.getByTestId('no-rows')).toContainText('無法產生報表')
+    for (const label of ['月結報表', 'AI 交接包', '貼回還原']) {
+      await expect(stepButton(page, label)).toBeDisabled()
+    }
+    await expect(page.getByRole('button', { name: '下一步：看報表' })).toBeDisabled()
+
+    await page.getByRole('button', { name: '清除資料' }).click()
+    await page
+      .getByRole('dialog', { name: '清除資料' })
+      .getByRole('button', { name: '清除' })
+      .click()
+    await upload(page, sample('main/erp-orders.csv'))
+    await expectCheckStep(page)
+    await expect(page.getByTestId('no-rows')).toHaveCount(0)
+    for (const label of ['月結報表', 'AI 交接包', '貼回還原']) {
+      await expect(stepButton(page, label)).toBeEnabled()
+    }
+    await page.getByRole('button', { name: '下一步：看報表' }).click()
+    await expect(stepButton(page, '月結報表')).toHaveAttribute('aria-current', 'step')
+  })
 })
 
 test.describe('上傳與讀檔（spec/02）', () => {
@@ -129,7 +161,7 @@ test.describe('上傳與讀檔（spec/02）', () => {
   })
 })
 
-test('[UI-06] 第 5 步「換一份檔案」確認後清空資料回到第 1 步',async ({ page }) => {
+test('[UI-06] 第 5 步「換一份檔案」確認後清空資料回到第 1 步', async ({ page }) => {
   await upload(page, sample('main/erp-orders.csv'))
   await expectCheckStep(page)
   await stepButton(page, '貼回還原').click()
