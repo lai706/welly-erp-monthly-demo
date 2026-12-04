@@ -84,7 +84,7 @@
 - 元件以 auto-import resolver（`unplugin-vue-components` + `@primevue/auto-import-resolver`）引入，只打包實際用到的元件；型別宣告自動產生於 `src/components.d.ts`。
 - 繁體中文語系使用 `primelocale`（MIT）的 `zh-TW.json`。
 - 字型、圖示（PrimeIcons）打包在網站內，**不從外部 CDN 載入**，避免任何對外連線（也會被 CSP 擋下）。
-- 圖表（PrimeVue Chart，需 chart.js）**暫不安裝**，先以表格呈現逐月毛利率，做報表畫面時再評估。
+- 圖表（PrimeVue Chart，需 chart.js）**不安裝**：逐月毛利率與變化以表格呈現（spec/05），數字可直接對照、排序，不需額外套件。
 
 ### 2.6.1 marked（貼回的 AI 回覆 Markdown 顯示）
 
@@ -148,7 +148,7 @@
 - 「數字一律由網站程式計算」是核心承諾，清洗、計算、假名化、還原都寫成純函式並測試。
 - 以 mock 資料中刻意埋入的髒資料與業務異常作為測試案例，也就是驗收答案。
 - 重點測試：民國年轉換、全形數字、單價回推、數量為零、退貨負數、逾期判斷邊界、同統編對應同一假名、貼回內容含不存在代號。
-- Playwright（骨架內建）保留，可用於驗證兩個分頁資料隔離、CSP 生效、無對外請求等需求；瀏覽器尚未下載，撰寫 e2e 測試時再執行 `npx playwright install chromium`。
+- Playwright 負責 e2e（`e2e/`），涵蓋各步驟流程，以及兩個分頁資料隔離、CSP 生效、無對外請求等部署驗收（`deploy.spec.ts`）；第一次執行前需先 `npx playwright install chromium`。
 
 ### 3.3 狀態管理與分頁隔離
 
